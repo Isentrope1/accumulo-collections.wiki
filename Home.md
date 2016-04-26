@@ -34,7 +34,7 @@ Here's a demo some of AccumuloSortedMap's features:
 
 #### Map features
 
-               //load some map entries
+              //load some map entries
  		for(long i=0;i<1000;i++){
 			asm.put(i, 2*i);
 		}
