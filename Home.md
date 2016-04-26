@@ -60,7 +60,7 @@ AccumuloSortedMap can return an AccumuloSortedMap submap that is a sample view o
     submap.sample(0,.4,"samplingseed").dump(System.out); System.out.println();
 		
 #### Server-side Aggregates
-Server side aggregates are computed using [Accumulo Iterators](https://accumulo.apache.org/1.7/accumulo_user_manual.html#_iterators)
+Server side aggregates are computed using [Accumulo Iterators] (https://accumulo.apache.org/1.7/accumulo_user_manual.html#_iterators). The iterators compute an aggregate object on each tablet server, and AccumuloSortedMap aggregates the tablet aggregates locally. It's analogous [MapReduce](https://en.wikipedia.org/wiki/MapReduce) with # mappers = # tablet servers, and # reducers = 1.
 
     //numerical stats work for values that are instances of Number
     System.out.println("submap value mean = "+MapAggregates.valueStats(submap).getMean());
