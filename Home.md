@@ -25,3 +25,5 @@ AccumuloSortedMap works as you would expect a java [SortedMap] (https://docs.ora
 * positive [Numbers](https://docs.oracle.com/javase/7/docs/api/java/lang/Number.html) using DoubleBinarySerde, LongBinarySerde, or JavaSerializationSerde
 
 If you want to use another Object type as key in a sorted map, you should implement a SerDe for your key Objects that has the property a.compareTo(b) == new BytesWritable(serde.serialize(a)).compareTo(new BytesWritable(serde.serialize(b)) for all keys a and b.
+
+You can you any SerDe you like for the map's values. The server-side aggregate functions are passed the classname of the SerDe when computing aggregates that read and process values. Customs SerDes should be available to the tablet server classloaders in order to process aggregates.
