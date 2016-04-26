@@ -17,4 +17,4 @@ where the [tablet server](https://accumulo.apache.org/1.7/accumulo_user_manual.h
 
 ## Getting Started
 
-AccumuloSortedMap works as you would expect a java [SortedMap] (https://docs.oracle.com/javase/7/docs/api/java/util/SortedMap.html) to work, but **in order to use sorted map features you must ensure that the byte serialization of your keys has the same sort order as your keys**. Regular map features (get,put, delete) will work with any serialization. Accumulo uses [BytesWritable]
+AccumuloSortedMap works as you would expect a java [SortedMap] (https://docs.oracle.com/javase/7/docs/api/java/util/SortedMap.html) to work, but **in order to use sorted map features (eg submap, firstKey) you must ensure that the byte serialization of your keys has the same sort order as your keys**. Regular map features (eg get, put, delete) will work with any serialization. Accumulo uses [BytesWritable](https://hadoop.apache.org/docs/r2.6.1/api/org/apache/hadoop/io/BytesWritable.html) internally to compare byte representations of keys using unsigned byte-by-byte comparisson, and as far as I know there is no way to set at alternate comparitor.
