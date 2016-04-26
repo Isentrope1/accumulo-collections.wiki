@@ -26,7 +26,6 @@ Here's a demo some of AccumuloSortedMap's features:
     // Connector c = new ZooKeeperInstance(instanceName,zookeepers).getConnector(myUsername, new    PasswordToken(myPassword));
     // or use mock instance for testing
     Connector c = new MockInstance().getConnector("root", new PasswordToken());
-    //set up map load [x,2*x] for x in 1 to 1000
     AccumuloSortedMap asm = new AccumuloSortedMap(c,"mytable");
     asm.setKeySerde(new LongBinarySerde()).setValueSerde(new LongBinarySerde());
 
@@ -35,7 +34,8 @@ Here's a demo some of AccumuloSortedMap's features:
 
 #### Map features
 
-		for(long i=0;i<1000;i++){
+               //load some map entries
+ 		for(long i=0;i<1000;i++){
 			asm.put(i, 2*i);
 		}
 		System.out.println("get(100) = "+asm.get(100));
