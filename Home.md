@@ -18,10 +18,7 @@ where the [tablet server](https://accumulo.apache.org/1.7/accumulo_user_manual.h
 ## Getting Started
 **First, see the important notes about SerDes and Serialization below.**
 
-
-`
-
-    	//Connector c = new ZooKeeperInstance(instanceName,zookeepers).getConnector(myUsername, new PasswordToken(myPassword));
+`// Connector c = new ZooKeeperInstance(instanceName,zookeepers).getConnector(myUsername, new PasswordToken(myPassword));
        // or use mock instance for testing
     	Connector c = new MockInstance().getConnector("root", new PasswordToken());
     	//set up map load [x,2*x] for x in 1 to 1000
