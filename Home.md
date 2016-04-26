@@ -24,4 +24,4 @@ AccumuloSortedMap works as you would expect a java [SortedMap] (https://docs.ora
 * Strings using Utf8Serde (best) or JavaSerializationSerde
 * positive [Numbers](https://docs.oracle.com/javase/7/docs/api/java/lang/Number.html) using DoubleBinarySerde, LongBinarySerde, or JavaSerializationSerde
 
-Otherwise you should implement a SerDe for your key Object that has the property a.compareTo(b) == new BytesWritable(serde.serialize(a)).compareTo(new BytesWritable(serde.serialize(n)) for all keys a and b.
+If you want to use another Object type as key in a sorted map, you should implement a SerDe for your key Objects that has the property a.compareTo(b) == new BytesWritable(serde.serialize(a)).compareTo(new BytesWritable(serde.serialize(n)) for all keys a and b.
