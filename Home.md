@@ -1,0 +1,16 @@
+## Overview
+Accumulo Collections is a library by Isentropy that contains implementations of Java Collections backed by an Accummulo instance. Accumulo is itself a performant, distributed sorted byte[] map (BigTable implementation), and our AccumuloSortedMap is a robust java SortedMap implementation that simplifies Human-Accumulo Interaction by allowing developers to leverage the power and distributed features of Accumulo using the simple, familiar Java Collections interface. AccumuloSortedMap also provides a number of extra features that are not normally seen in java Collections like entry timeout, server-side aggregates, partitioning and sampling. When used with a properly configured Accumulo and backing HDFS, the collections are distributed, fault tolerant, concurrently accessible, fast and enormously scalable.
+
+## Building
+
+git clone https://github.com/isentropy/accumulo-collections.git
+cd accumulo-collections
+mvn clean package 
+
+The compiled jar is located in target/accumulo-collections*.jar.
+
+## Installing
+
+Optional but strongly recommended: In order to benefit from the server-side aggregates, you must install the jar in the tablet servers' library dir. Alternatively you can configure the VFS library feature in HDFS and share the jar there. The jar contains iterators and SerDes needed to compute the server-side aggregates.
+
+## Getting Started
