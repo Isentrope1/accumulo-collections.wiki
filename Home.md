@@ -16,3 +16,5 @@ Optional but strongly recommended: In order to benefit from the server-side aggr
 where the [tablet server](https://accumulo.apache.org/1.7/accumulo_user_manual.html#_tablet_server) classloaders can find it. You can install the jar in each tablet server's library directory, or you can configure the [VFS](https://blogs.apache.org/accumulo/entry/the_accumulo_classloader) library feature in HDFS and share the jar there (easier IMO). The jar contains [iterators](https://accumulo.apache.org/1.7/accumulo_user_manual.html#_iterators) and [SerDes](https://cwiki.apache.org/confluence/display/Hive/SerDe) needed to compute the server-side aggregates.
 
 ## Getting Started
+
+AccumuloSortedMap works as you would expect a java [SortedMap] (https://docs.oracle.com/javase/7/docs/api/java/util/SortedMap.html) to work, but **in order to use sorted map features you must ensure that the byte serialization of your keys has the same sort order as your keys**. Regular map features (get,put, delete) will work with any serialization. Accumulo uses [BytesWritable]
