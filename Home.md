@@ -31,7 +31,7 @@ Here's a demo some of AccumuloSortedMap's features:
 
 
 
-#### java.util.Map features
+#### Map features
 
 		for(long i=0;i<1000;i++){
 			asm.put(i, 2*i);
@@ -45,7 +45,10 @@ Here's a demo some of AccumuloSortedMap's features:
 		//should be 10
 		System.out.println("submap(10,20).firstKey() = " + submap.firstKey());
 		
-#### Sampling Features
+#### Sampling and Partitioning Features
+AccumuloSortedMap can return an AccumuloSortedMap submap that is a sample view of the original. It samples by looking for a fractional range of hash(sample_seed+key_bytes). It translates the sample fractional range into a range of hashes. If you don't supply a sample_seed, the sample will use a random one and the sample submap will be random each time. When supply a sample_seed you define an ordering of the keys, and the same fractional hash range within that ordering will produce the **same sample submap** each sample() call, provided the underlying map doesn't change. In this way you can easily "freeze" samples from a large map. To preserve sample sets when elements are added to a map, you can pass a max_timestamp to sample that will ignore entries added after a specified time.
+
+Sampling can be random or you can specify a sampling seed that will choose the same elements in the sample map each time. 
 		// sample 50% of submap and print key values
 		submap.sample(.5).dump(System.out); System.out.println();
 		// this should be a DIFFERENT set because the seed is random in both calls to sample()
