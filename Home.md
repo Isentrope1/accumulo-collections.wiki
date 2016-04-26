@@ -19,7 +19,10 @@ where the [tablet server](https://accumulo.apache.org/1.7/accumulo_user_manual.h
 ### An important note about key serialization:
 
 
-## SerDes and serialization
+## SerDes and Serialization
 AccumuloSortedMap works as you would expect a java [SortedMap] (https://docs.oracle.com/javase/7/docs/api/java/util/SortedMap.html) to work, but **in order to use sorted map features (eg submap, firstKey) you must ensure that the byte serialization of your keys has the same sort order as your keys**. Regular map features (eg get, put, delete) will work with any serialization. Accumulo uses [BytesWritable](https://hadoop.apache.org/docs/r2.6.1/api/org/apache/hadoop/io/BytesWritable.html) internally to compare byte representations of keys using unsigned byte-by-byte comparison, and as far as I know there is no way to set at alternate comparitor. The following key Objects can be used with sorted map features out of the box:
 * Strings using Utf8Serde (best) or JavaSerializationSerde
 * positive [Numbers](https://docs.oracle.com/javase/7/docs/api/java/lang/Number.html) using DoubleBinarySerde, LongBinarySerde, or JavaSerializationSerde
+
+Otherwise you should implement a SerDe for your key Object that has the property 
+` a.compareTo(b) == new BytesWritable(serde.serialize(a)).compareTo(new BytesWritable(serde.serialize(n)) `
