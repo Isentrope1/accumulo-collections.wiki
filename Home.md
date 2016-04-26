@@ -83,4 +83,4 @@ Timeout can be set only on the primary AccumuloSortedMap, not on submaps. Timeou
 
 If you want to use another Object type as key in a sorted map, you should implement a SerDe for your key Objects that has the property a.compareTo(b) == new BytesWritable(serde.serialize(a)).compareTo(new BytesWritable(serde.serialize(b)) for all keys a and b.
 
-You can you any SerDe you like for the map's values. The server-side aggregate functions are passed the classname of the SerDe when computing aggregates that read and process values. Customs SerDes should be available to the tablet server classloaders in order to process aggregates.
+You can use any SerDe you like for the map's values. The server-side aggregate functions are passed the classname of the SerDe when computing aggregates that read and process values. Customs SerDes should be available to the tablet server classloaders in order to process aggregates.
