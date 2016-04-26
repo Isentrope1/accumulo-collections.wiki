@@ -13,7 +13,7 @@ The compiled jar is located in target/accumulo-collections*.jar.
 ## Installing
 
 Optional but strongly recommended: In order to benefit from the server-side aggregates, you must install the jar
-where the tablet server classloader can find it. You can install the jar in the tablet servers' library directories, or you can configure the [VFS](https://blogs.apache.org/accumulo/entry/the_accumulo_classloader) library feature in HDFS and share the jar there. The jar contains [iterators](https://accumulo.apache.org/1.7/accumulo_user_manual.html#_iterators) and [SerDes](https://cwiki.apache.org/confluence/display/Hive/SerDe) needed to compute the server-side aggregates.
+where the tablet server classloaders can find it. You can install the jar in eacj tablet server's library directory, or you can configure the [VFS](https://blogs.apache.org/accumulo/entry/the_accumulo_classloader) library feature in HDFS and share the jar there (easier IMO). The jar contains [iterators](https://accumulo.apache.org/1.7/accumulo_user_manual.html#_iterators) and [SerDes](https://cwiki.apache.org/confluence/display/Hive/SerDe) needed to compute the server-side aggregates.
 
 ## Getting Started
 
