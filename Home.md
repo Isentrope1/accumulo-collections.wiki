@@ -18,7 +18,7 @@ Optional but strongly recommended: In order to benefit from the server-side aggr
 where the [tablet server](https://accumulo.apache.org/1.7/accumulo_user_manual.html#_tablet_server) classloaders can find it. You can install the jar in each tablet server's library directory, or you can configure the [VFS](https://blogs.apache.org/accumulo/entry/the_accumulo_classloader) library feature in HDFS and share the jar there (easier IMO). The jar contains [iterators](https://accumulo.apache.org/1.7/accumulo_user_manual.html#_iterators) and [SerDes](https://cwiki.apache.org/confluence/display/Hive/SerDe) needed to compute the server-side aggregates.
 
 ## Getting Started
-AccumuloSortedMap works as you would expect a java [SortedMap] (https://docs.oracle.com/javase/7/docs/api/java/util/SortedMap.html) to work, but first **see the important notes about SerDes and Serialization below.** Also, all submaps from AccumuloSortedMap (subMap, headMap, tailMap, sample) are map views that see a limited range of the base Accumulo table and are read-only. Attempts to write to a submap will throw an UnsupportedOperationException. 
+AccumuloSortedMap works as you would expect a java [SortedMap] (https://docs.oracle.com/javase/7/docs/api/java/util/SortedMap.html) to work, but first **see the important notes about SerDes and Serialization below.** Also, all submaps from AccumuloSortedMap (subMap, headMap, tailMap, sample) are map views that see a limited range of the base Accumulo table and are read-only. Submaps always implement [AccumuloSortedMapInterface](https://github.com/isentropy/accumulo-collections/blob/master/src/main/java/com/isentropy/accumulo/collections/AccumuloSortedMapInterface.java). Attempts to write to a submap will throw an UnsupportedOperationException. 
 
 Here's a demo some of AccumuloSortedMap's features:
 #### Create an AccumuloSortedMap
@@ -41,7 +41,7 @@ Here's a demo some of AccumuloSortedMap's features:
     System.out.println("get(100) = "+asm.get(100));
 
 #### SortedMap features
-    AccumuloSortedMap submap = (AccumuloSortedMap) asm.subMap(10, 20);
+    AccumuloSortedMapInterface submap = (AccumuloSortedMapInterface) asm.subMap(10, 20);
     // should be null
     System.out.println("submap(10,20).get(100) = " + submap.get(100));
     //should be 10
