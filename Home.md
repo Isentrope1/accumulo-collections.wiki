@@ -16,9 +16,14 @@ Optional but strongly recommended: In order to benefit from the server-side aggr
 where the [tablet server](https://accumulo.apache.org/1.7/accumulo_user_manual.html#_tablet_server) classloaders can find it. You can install the jar in each tablet server's library directory, or you can configure the [VFS](https://blogs.apache.org/accumulo/entry/the_accumulo_classloader) library feature in HDFS and share the jar there (easier IMO). The jar contains [iterators](https://accumulo.apache.org/1.7/accumulo_user_manual.html#_iterators) and [SerDes](https://cwiki.apache.org/confluence/display/Hive/SerDe) needed to compute the server-side aggregates.
 
 ## Getting Started
-**First, see the important notes about SerDes and Serialization below.**
+AccumuloSortedMap works as you would expect a java [SortedMap] (https://docs.oracle.com/javase/7/docs/api/java/util/SortedMap.html) to work, but first **see the important notes about SerDes and Serialization below.** 
 
-`// Connector c = new ZooKeeperInstance(instanceName,zookeepers).getConnector(myUsername, new PasswordToken(myPassword));
+
+Here's a demo some of AccumuloSortedMap's features:
+
+`
+
+       // Connector c = new ZooKeeperInstance(instanceName,zookeepers).getConnector(myUsername, new PasswordToken(myPassword));
        // or use mock instance for testing
     	Connector c = new MockInstance().getConnector("root", new PasswordToken());
     	//set up map load [x,2*x] for x in 1 to 1000
@@ -54,9 +59,12 @@ where the [tablet server](https://accumulo.apache.org/1.7/accumulo_user_manual.h
 		System.out.println("submap value mean = "+MapAggregates.valueStats(submap).getMean());
 		//size() is also computed on tablet servers
 		System.out.println("submap size = "+submap.size());
+
+               
+
 		`
 ## SerDes and Serialization
-AccumuloSortedMap works as you would expect a java [SortedMap] (https://docs.oracle.com/javase/7/docs/api/java/util/SortedMap.html) to work, but **in order to use sorted map features (eg submap, firstKey) you must ensure that the byte serialization of your keys has the same sort order as your keys**. Regular map features (eg get, put, delete) will work with any key serialization. Accumulo uses [BytesWritable](https://hadoop.apache.org/docs/r2.6.1/api/org/apache/hadoop/io/BytesWritable.html) internally to compare byte representations of keys using unsigned byte-by-byte comparison, and as far as I know there is no way to set at alternate comparitor. The following key Objects can be used with sorted map features out of the box:
+ **In order to use sorted map features (eg submap, firstKey) you must ensure that the byte serialization of your keys has the same sort order as your keys**. Regular map features (eg get, put, delete) will work with any key serialization. Accumulo uses [BytesWritable](https://hadoop.apache.org/docs/r2.6.1/api/org/apache/hadoop/io/BytesWritable.html) internally to compare byte representations of keys using unsigned byte-by-byte comparison, and as far as I know there is no way to set at alternate comparitor. The following key Objects can be used with sorted map features out of the box:
 * Strings using Utf8Serde (best) or JavaSerializationSerde
 * positive [Numbers](https://docs.oracle.com/javase/7/docs/api/java/lang/Number.html) using DoubleBinarySerde, LongBinarySerde, or JavaSerializationSerde
 
