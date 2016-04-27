@@ -49,7 +49,7 @@ Here's a demo some of AccumuloSortedMap's features:
     asm.get(100);
 
 #### SortedMap features
-    AccumuloSortedMapInterface submap = (AccumuloSortedMapInterface) asm.subMap(10, 20);
+    AccumuloSortedMapBase submap = asm.subMap(10, 20);
     //=null
     submap(10,20).get(100)
     //=11
