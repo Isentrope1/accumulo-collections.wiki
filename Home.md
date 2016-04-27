@@ -45,37 +45,38 @@ Here's a demo some of AccumuloSortedMap's features:
     for(long i=0;i<1000;i++){
       asm.put(i, 2*i);
     }
-    System.out.println("get(100) = "+asm.get(100));
+    //=200
+    asm.get(100);
 
 #### SortedMap features
     AccumuloSortedMapInterface submap = (AccumuloSortedMapInterface) asm.subMap(10, 20);
-    // should be null
-    System.out.println("submap(10,20).get(100) = " + submap.get(100));
-    //should be 10
-    System.out.println("submap(10,20).firstKey() = " + submap.firstKey());
+    //=null
+    submap(10,20).get(100)
+    //=11
+    submap(10,20).submap(11,20).firstKey()
 		
 #### Sampling and Partitioning Features
-AccumuloSortedMap can return an AccumuloSortedMap submap that is a sample view of the original. It samples by  translating the sample fractional range into a range of hashes, and looking for values of hash(sample_seed+key_bytes) within that range. If you don't supply a sample_seed, the sample will use a random one and the sample() submap will be random. When you supply a sample_seed, you define an ordering of the keys, and the same fractional hash range within that ordering will produce the **same sample submap** each sample() call, provided the underlying map doesn't change. In this way you can easily "freeze" samples from a large map. To preserve sample sets when elements are added to a map, you can pass a max_timestamp to sample() that will ignore entries added after a specified time. Sampling occurs on the tablet servers using SamplingFilter.
+AccumuloSortedMap can return a derived map that is a sample view of the original. It works by translating the sample fractional range into a range of hashes, and looking for values of hash(sample_seed+key_bytes) within that range. If you don't supply a sample_seed, the sample will use a random one and the sample() derived map will be random. When you supply a sample_seed, you define an ordering of the keys, and the same fractional hash range within that ordering will produce the **same sample derived map** each sample() call, provided the underlying map doesn't change. In this way you can easily "freeze" samples from a large map. To preserve sample sets when elements are added to a map, you can pass a max_timestamp to sample() that will ignore entries added after a specified time. Sampling occurs on the tablet servers using SamplingFilter.
 
     // sample 50% of submap and print key values
-    submap.sample(.5).dump(System.out); System.out.println();
+    submap.sample(.5).dump(System.out);
     // this should be a DIFFERENT set because the seed is random in both calls to sample()
-    submap.sample(.5).dump(System.out); System.out.println();
+    submap.sample(.5).dump(System.out);
     // sample 40% of submap entries based on the ordering of seed "randomseed"
-    submap.sample(0,.4,"samplingseed").dump(System.out); System.out.println();
+    submap.sample(0,.4,"samplingseed").dump(System.out);
     // should be the SAME set as above if map hasn't changed because seed and hash range are the same
-    submap.sample(0,.4,"samplingseed").dump(System.out); System.out.println();
+    submap.sample(0,.4,"samplingseed").dump(System.out);
 		
 #### Server-side Aggregates
-Server side aggregates are computed using [Accumulo Iterators] (https://accumulo.apache.org/1.7/accumulo_user_manual.html#_iterators). The iterators compute an aggregate object on each tablet server, and AccumuloSortedMap aggregates the tablet aggregates locally. It's analogous [MapReduce](https://en.wikipedia.org/wiki/MapReduce) with # mappers = # tablet servers, and # reducers = 1.
-
+Server side aggregates are computed using [Accumulo Iterators] (https://accumulo.apache.org/1.7/accumulo_user_manual.html#_iterators). The iterators compute an aggregate object on each tablet server, and AccumuloSortedMap aggregates the tablet aggregates locally. It's analogous [MapReduce](https://en.wikipedia.org/wiki/MapReduce) with # mappers = # tablet servers, and # reducers = 1. Aggregates are implemented using derived maps of [AggregateIterator](https://github.com/isentropy/accumulo-collections/blob/master/src/main/java/com/isentropy/accumulo/iterators/AggregateIterator.java).
+ 
     //numerical stats work for values that are instances of Number
     System.out.println("submap value mean = "+MapAggregates.valueStats(submap).getMean());
     //size() is also computed on tablet servers
     System.out.println("submap size = "+submap.size());
 
 #### Timeout features
-Timeout can be set only on the primary AccumuloSortedMap, not on submaps. Timeout occurs on the tablet servers and uses [AgeOffFilter] (https://accumulo.apache.org/1.7/accumulo_user_manual#_setting_iterators_via_the_shell) internally.
+Timeout can be set only on the primary AccumuloSortedMap, not on derived maps. Timeout occurs on the tablet servers and uses [AgeOffFilter] (https://accumulo.apache.org/1.7/accumulo_user_manual#_setting_iterators_via_the_shell) internally.
 
     asm.setTimeOutMs(5000);
     Thread.sleep(3000);
@@ -93,4 +94,4 @@ Timeout can be set only on the primary AccumuloSortedMap, not on submaps. Timeou
 
 If you want to use another Object type as key in a sorted map, you should implement a SerDe for your key Objects that has the property a.compareTo(b) == new BytesWritable(serde.serialize(a)).compareTo(new BytesWritable(serde.serialize(b)) for all keys a and b.
 
-You can use any SerDe you like for the map's values. The server-side aggregate functions are passed the classname of the SerDe when computing aggregates that read and process values. Customs SerDes should be available to the tablet server classloaders in order to process aggregates.
+You can use any SerDe you like for the map's values. The server-side iterators are passed the classname of the SerDe when computing aggregates and derived maps. Customs SerDes must be available to the tablet server classloaders in order to process aggregates.
