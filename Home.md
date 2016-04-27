@@ -23,7 +23,9 @@ where the [tablet server](https://accumulo.apache.org/1.7/accumulo_user_manual.h
 AccumuloSortedMap works as you would expect a java [SortedMap] (https://docs.oracle.com/javase/7/docs/api/java/util/SortedMap.html) to work, but first **see the important notes about SerDes and Serialization below.** 
 
 ### Derived Maps
-Another important thing to understand is the way that derived maps (eg subMap(), headMap(), tailMap(), sample()) work. Derived maps are map views that see a limited range of the base Accumulo table, and are implemented by stacking iterators (server-side) and modifying the scanner's range. Derived maps don't actually touch the root map data, they modify what you see from the root map data. Consequently **derived maps functions are fast and can be chained**. For example, if you want a to sample half of a map's entries from 10 to 20, you can call `map.subMap(10,20).sample(.5)`. Derived maps always implement [AccumuloSortedMapBase](https://github.com/isentropy/accumulo-collections/blob/master/src/main/java/com/isentropy/accumulo/collections/AccumuloSortedMapBase.java), and attempts to write to a Derived maps will throw an UnsupportedOperationException (read-only).
+Another important thing to understand is the way that derived maps (eg subMap(), headMap(), tailMap(), sample()) work. Derived maps are map views that see a limited range of the base Accumulo table, and are implemented by stacking iterators (server-side) and modifying the scanner's range. Derived maps don't actually touch the root map data, they modify what you see from the root map data. Consequently **derived maps functions are fast and can be chained**. For example, if you want a to sample half of a map's entries from 10 to 20, you can call `map.subMap(10,20).sample(.5)`. It is easy to define you own derived maps via the `derivedMapFromIterator` method in [AccumuloSortedMapBase](https://github.com/isentropy/accumulo-collections/blob/master/src/main/java/com/isentropy/accumulo/collections/AccumuloSortedMapBase.java).
+
+Derived maps always implement [AccumuloSortedMapBase](https://github.com/isentropy/accumulo-collections/blob/master/src/main/java/com/isentropy/accumulo/collections/AccumuloSortedMapBase.java), and attempts to write to a derived map will throw an UnsupportedOperationException (ie they are read-only).
 
 Here's a demo some of AccumuloSortedMap's features:
 #### Create an AccumuloSortedMap
@@ -81,6 +83,7 @@ Timeout can be set only on the primary AccumuloSortedMap, not on submaps. Timeou
     Thread.sleep(2000);
     //all entries except 123 will have timed out by now. size should be 1
     System.out.println("map size after sleep = "+asm.size());
+
 
 
 ## SerDes and Serialization
