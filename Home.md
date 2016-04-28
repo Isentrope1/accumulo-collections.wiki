@@ -93,7 +93,7 @@ Timeout can be set only on the primary AccumuloSortedMap, not on derived maps. T
 
 
 ## SerDes and Serialization
- **In order to use sorted map features (eg submap, firstKey) you must ensure that the byte serialization of your keys has the same sort order as your keys**. Regular map features (eg get, put, delete) will work with any key serialization. Accumulo uses [BytesWritable](https://hadoop.apache.org/docs/r2.6.1/api/org/apache/hadoop/io/BytesWritable.html) internally to compare byte representations of keys using unsigned byte-by-byte comparison, and as far as I know there is no way to set at alternate comparitor. The following key Objects can be used with sorted map features out of the box:
+ **In order to use sorted map features (eg submap, firstKey) you must ensure that the byte serialization of your keys has the same sort order as your keys**. Regular map features (eg get, put, delete) and [derived maps](https://github.com/isentropy/accumulo-collections/wiki#derived-maps) that ignore key order will work with any key serialization. Accumulo uses [BytesWritable](https://hadoop.apache.org/docs/r2.6.1/api/org/apache/hadoop/io/BytesWritable.html) internally to compare byte representations of keys using unsigned byte-by-byte comparison, and as far as I know there is no way to set at alternate comparitor. The following key Objects can be used with sorted map features out of the box:
 * Strings using Utf8Serde (best) or JavaSerializationSerde
 * positive [Numbers](https://docs.oracle.com/javase/7/docs/api/java/lang/Number.html) using DoubleBinarySerde, LongBinarySerde, or JavaSerializationSerde
 
