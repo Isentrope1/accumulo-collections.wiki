@@ -100,3 +100,5 @@ Timeout can be set only on the primary AccumuloSortedMap, not on derived maps. T
 If you want to use another Object type as key in a sorted map, you should implement a SerDe for your key Objects that has the property a.compareTo(b) == new BytesWritable(serde.serialize(a)).compareTo(new BytesWritable(serde.serialize(b)) for all keys a and b.
 
 You can use any SerDe you like for the map's values. The server-side iterators are passed the classname of the SerDe when computing aggregates and derived maps. Customs SerDes must be available to the tablet server classloaders in order to process aggregates.
+
+[JavaSerializationSerde](https://github.com/isentropy/accumulo-collections/blob/master/src/main/java/com/isentropy/accumulo/collections/io/JavaSerializationSerde.java) is the default SerDe for key and value in AccumuloSortedMap. 
