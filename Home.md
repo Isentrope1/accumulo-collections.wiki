@@ -23,14 +23,27 @@ where the [tablet server](https://accumulo.apache.org/1.7/accumulo_user_manual.h
 AccumuloSortedMap works as you would expect a java [SortedMap] (https://docs.oracle.com/javase/7/docs/api/java/util/SortedMap.html) to work, but first **see the important notes about [SerDes and Serialization](https://github.com/isentropy/accumulo-collections/wiki#serdes-and-serialization) below.** 
 
 ### Derived Maps
-Another important thing to understand is the way that derived maps (eg subMap(), headMap(), tailMap(), sample()) work. Derived maps are map views that see a transformed range of the base Accumulo table, and are implemented by stacking iterators (server-side) and modifying the scanner's range. Derived maps don't actually touch the root map data, they modify what you see from the root map data. Consequently **derived maps functions are fast and can be chained**. For example, if you want a to sample half of a map's entries from 10 to 20, you can call `map.subMap(10,20).sample(.5)`. It is easy to define you own derived maps by implementing [DerivedMapper](https://github.com/isentropy/accumulo-collections/blob/master/src/main/java/com/isentropy/accumulo/collections/DerivedMapper.java). Some examples of user-defined derived maps are in the separate [Experimental](Experimental) package, including (probably insecure) [transformations and filters in Javascript](https://github.com/isentropy/accumulo-collections/blob/master/experimental/src/main/java/com/isentropy/accumulo/experimental/mappers/JavaScriptMappers.java). As an example of user-defined JavaScript-derived maps, consider:
+Another important thing to understand is the way that derived maps (eg subMap(), headMap(), tailMap(), sample()) work. Derived maps are map views that see a transformed range of the base Accumulo table, and are implemented by stacking iterators (server-side) and modifying the scanner's range. Derived maps don't actually touch the root map data, they modify what you see from the root map data. Consequently **derived maps functions are fast and can be chained**. For example, if you want a to sample half of a map's entries from 10 to 20, you can call `map.subMap(10,20).sample(.5)`.  Derived maps always implement [AccumuloSortedMapBase](https://github.com/isentropy/accumulo-collections/blob/master/src/main/java/com/isentropy/accumulo/collections/AccumuloSortedMapBase.java), and attempts to write to a derived map will throw an UnsupportedOperationException (ie they are read-only).
+
+
+#### User-Defined Derived Maps and Experimental Features
+It is easy to define you own derived maps by implementing [DerivedMapper](https://github.com/isentropy/accumulo-collections/blob/master/src/main/java/com/isentropy/accumulo/collections/DerivedMapper.java). Some examples of user-defined derived maps are in the separate [Experimental](Experimental) package, including (probably insecure) [transformations and filters in Javascript](https://github.com/isentropy/accumulo-collections/blob/master/experimental/src/main/java/com/isentropy/accumulo/experimental/mappers/JavaScriptMappers.java). As an example of user-defined JavaScript-derived maps, consider:
 
     asm.subMap(100, 200).sample(.5).deriveMap(jsFilter("k % 2 == 0")).deriveMap(jsTransform("v*5"))
 
-which generates a map whose keys are a 50% sample of even keys from 100 to 200, and whose values are 5 times the original values. "k" and "v" bind to the deserialized key and value objects in [ScriptFilter](https://github.com/isentropy/accumulo-collections/blob/master/experimental/src/main/java/com/isentropy/accumulo/experimental/iterators/ScriptFilter.java) and [ScriptTransformingIterator](https://github.com/isentropy/accumulo-collections/blob/master/experimental/src/main/java/com/isentropy/accumulo/experimental/iterators/ScriptTransformingIterator.java).
+which generates a map whose keys are a 50% sample of even keys from 100 to 200, and whose values are 5 times the original values. "k" and "v" bind to the deserialized key and value objects in [ScriptFilter](https://github.com/isentropy/accumulo-collections/blob/master/experimental/src/main/java/com/isentropy/accumulo/experimental/iterators/ScriptFilter.java) and [ScriptTransformingIterator](https://github.com/isentropy/accumulo-collections/blob/master/experimental/src/main/java/com/isentropy/accumulo/experimental/iterators/ScriptTransformingIterator.java). The Javascript transform can also be applied to java Object values that javascript understands. In the below example, a javascript transform manipulates a java Map: 
 
+    AccumuloSortedMap mapOfLongToMap = new AccumuloSortedMap(c,"mytable2");
+    for(long x=0;x<10;x++){
+      Map m = new HashMap();
+      m.put("twox", 2*x);
+      m.put("threex", 3*x);
+      mapOfLongToMap.put(x,m);
+    }
+    // this is a map of [x,6x]
+    mapOfLongToMap.deriveMap(jsTransform("k + v['twox'] + v['threex']")).dump(System.out);;
 
-Derived maps always implement [AccumuloSortedMapBase](https://github.com/isentropy/accumulo-collections/blob/master/src/main/java/com/isentropy/accumulo/collections/AccumuloSortedMapBase.java), and attempts to write to a derived map will throw an UnsupportedOperationException (ie they are read-only).
+## Code samples:
 
 Here's a demo some of AccumuloSortedMap's features:
 #### Create an AccumuloSortedMap
