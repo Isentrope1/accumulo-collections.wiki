@@ -96,6 +96,8 @@ Server side aggregates are computed using [Accumulo Iterators] (https://accumulo
 #### Timeout features
 Timeout can be set only on the primary AccumuloSortedMap, not on derived maps. Timeout occurs on the tablet servers and uses [AgeOffFilter] (https://accumulo.apache.org/1.7/accumulo_user_manual#_setting_iterators_via_the_shell) internally.
 
+    //each key has a last modification timestamp from Accumulo:
+    long insertTimestamp = asm.getTimestamp(100);
     asm.setTimeOutMs(5000);
     Thread.sleep(3000);
     asm.put(123, 345);
