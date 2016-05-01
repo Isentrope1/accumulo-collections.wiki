@@ -3,6 +3,8 @@ Accumulo Collections is a library by [Isentropy](http://isentropy.com) that cont
 
 AccumuloSortedMap also provides a number of extra features that are not normally seen in java Collections like entry timeout, server-side aggregates, partitioning and sampling. Accumulo [iterators](https://accumulo.apache.org/1.7/accumulo_user_manual.html#_iterators) can be stacked seamlessly over existing maps to make new, [derived maps](https://github.com/isentropy/accumulo-collections/wiki#derived-maps). 
 
+Initial benchmark tests suggest Accumulo Collections is very lightweight and operates almost as fast as the raw Accumulo API. See [Benchmarks](Benchmarks).
+
 See [Changelog](Changelog) for version info and email bug reports and feature requests to jwolff@isentropy.com.
 
 ## Building
@@ -127,3 +129,6 @@ If you want to use another Object type as key in a sorted map, you should implem
 You can use any SerDe you like for the map's values. The server-side iterators are passed the classname of the SerDe when computing aggregates and derived maps. Customs SerDes must be available to the tablet server classloaders in order to process aggregates.
 
 [JavaSerializationSerde](https://github.com/isentropy/accumulo-collections/blob/master/src/main/java/com/isentropy/accumulo/collections/io/JavaSerializationSerde.java) is the default SerDe for key and value in AccumuloSortedMap. 
+
+## Performance Benchmarks
+See [Benchmarks](Benchmarks). 
