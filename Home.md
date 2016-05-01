@@ -25,7 +25,7 @@ AccumuloSortedMap works as you would expect a java [SortedMap] (https://docs.ora
 ### Derived Maps
 Another important thing to understand is the way that derived maps (eg subMap(), headMap(), tailMap(), sample()) work. Derived maps are map views that see a transformed range of the base Accumulo table, and are implemented by stacking iterators (server-side) and modifying the scanner's range. Derived maps don't actually touch the root map data, they modify what you see from the root map data. Consequently **derived maps functions are fast and can be chained**. For example, if you want a to sample half of a map's entries from 10 to 20, you can call `map.subMap(10,20).sample(.5)`.  Derived maps always implement [AccumuloSortedMapBase](https://github.com/isentropy/accumulo-collections/blob/master/src/main/java/com/isentropy/accumulo/collections/AccumuloSortedMapBase.java), and attempts to write to a derived map will throw an UnsupportedOperationException (ie they are **read-only**). You can however, save the derived map as a new base map with putAll().
 
-#### putAll() and importAll()
+#### putAll() and importAll(), and saving derived maps
 The putAll and importAll methods in [AccumuloSortedMap](https://github.com/isentropy/accumulo-collections/blob/master/src/main/java/com/isentropy/accumulo/collections/AccumuloSortedMap.java) **batch writes** to Accumulo, unlike put(). You can save you derived map using putAll:
 
     AccumuloSortedMap savedSubmap = new AccumuloSortedMap(c,"submap_table_name");
@@ -41,7 +41,7 @@ You can even transform the keys and values when saving a new map from an old by 
 	    return new AbstractMap.SimpleEntry(fv,fk);
 	}});
 
-[importAll()](https://github.com/isentropy/accumulo-collections/blob/master/src/main/java/com/isentropy/accumulo/collections/AccumuloSortedMap.java#L466) is like putAll, but take an Iterator<Entry> as an argument. This can be used for file import.
+[importAll()](https://github.com/isentropy/accumulo-collections/blob/master/src/main/java/com/isentropy/accumulo/collections/AccumuloSortedMap.java#L466) is like putAll, but take an Iterator<Entry> as an argument. This can be used to import entries for other sources, like files.
 
  
 #### User-Defined Derived Maps and Experimental Features
