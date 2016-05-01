@@ -41,7 +41,7 @@ You can even transform the keys and values when saving a new map from an old by 
 	    return new AbstractMap.SimpleEntry(fv,fk);
 	}});
 
-[importAll()](https://github.com/isentropy/accumulo-collections/blob/master/src/main/java/com/isentropy/accumulo/collections/AccumuloSortedMap.java#L466) is like putAll, but take an Iterator<Entry> as an argument. This can be used to import entries for other sources, like files.
+[importAll()](https://github.com/isentropy/accumulo-collections/blob/master/src/main/java/com/isentropy/accumulo/collections/AccumuloSortedMap.java#L466) is like putAll, but take an Iterator<Entry> as an argument. This can be used to import entries from other sources, like files.
 
  
 #### User-Defined Derived Maps and Experimental Features
