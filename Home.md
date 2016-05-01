@@ -23,9 +23,27 @@ where the [tablet server](https://accumulo.apache.org/1.7/accumulo_user_manual.h
 AccumuloSortedMap works as you would expect a java [SortedMap] (https://docs.oracle.com/javase/7/docs/api/java/util/SortedMap.html) to work, but first **see the important notes about [SerDes and Serialization](https://github.com/isentropy/accumulo-collections/wiki#serdes-and-serialization) below.** 
 
 ### Derived Maps
-Another important thing to understand is the way that derived maps (eg subMap(), headMap(), tailMap(), sample()) work. Derived maps are map views that see a transformed range of the base Accumulo table, and are implemented by stacking iterators (server-side) and modifying the scanner's range. Derived maps don't actually touch the root map data, they modify what you see from the root map data. Consequently **derived maps functions are fast and can be chained**. For example, if you want a to sample half of a map's entries from 10 to 20, you can call `map.subMap(10,20).sample(.5)`.  Derived maps always implement [AccumuloSortedMapBase](https://github.com/isentropy/accumulo-collections/blob/master/src/main/java/com/isentropy/accumulo/collections/AccumuloSortedMapBase.java), and attempts to write to a derived map will throw an UnsupportedOperationException (ie they are **read-only**).
+Another important thing to understand is the way that derived maps (eg subMap(), headMap(), tailMap(), sample()) work. Derived maps are map views that see a transformed range of the base Accumulo table, and are implemented by stacking iterators (server-side) and modifying the scanner's range. Derived maps don't actually touch the root map data, they modify what you see from the root map data. Consequently **derived maps functions are fast and can be chained**. For example, if you want a to sample half of a map's entries from 10 to 20, you can call `map.subMap(10,20).sample(.5)`.  Derived maps always implement [AccumuloSortedMapBase](https://github.com/isentropy/accumulo-collections/blob/master/src/main/java/com/isentropy/accumulo/collections/AccumuloSortedMapBase.java), and attempts to write to a derived map will throw an UnsupportedOperationException (ie they are **read-only**). You can however, save the derived map as a new base map with putAll().
 
+#### putAll() and importAll()
+The putAll and importAll methods in [AccumuloSortedMap](https://github.com/isentropy/accumulo-collections/blob/master/src/main/java/com/isentropy/accumulo/collections/AccumuloSortedMap.java) **batch writes** to Accumulo, unlike put(). You can save you derived map using putAll:
 
+    AccumuloSortedMap savedSubmap = new AccumuloSortedMap(c,"submap_table_name");
+    //you can change serialization here: savedSubmap.setKeySerde(newKeySerde).setValueSerde(newValueSerde);
+    savedSubmap.putAll(originalMap.subMap(100,200));
+
+You can even transform the keys and values when saving a new map from an old by implementing a [KeyValueTransformer](https://github.com/isentropy/accumulo-collections/blob/master/src/main/java/com/isentropy/accumulo/collections/transform/KeyValueTransformer.java). For example, this KeyValueTransformer will invert the keys and values in the new map:
+
+    AccumuloSortedMap invertedMap = new AccumuloSortedMap(c,"inverted_table_name");
+    invertedMap.putAll(originalMap,new KeyValueTransformer(){
+        public Entry transformKeyValue(Object fk, Object fv) {
+            // invert key and value
+	    return new AbstractMap.SimpleEntry(fv,fk);
+	}});
+
+[importAll()](https://github.com/isentropy/accumulo-collections/blob/master/src/main/java/com/isentropy/accumulo/collections/AccumuloSortedMap.java#L466) is like putAll, but take an Iterator<Entry> as an argument. This can be used for file import.
+
+ 
 #### User-Defined Derived Maps and Experimental Features
 It is easy to define you own derived maps by implementing [DerivedMapper](https://github.com/isentropy/accumulo-collections/blob/master/src/main/java/com/isentropy/accumulo/collections/DerivedMapper.java). You can also write  iterators that operate directly on deserialized key/values by extending [DeserializedFilter](https://github.com/isentropy/accumulo-collections/blob/master/src/main/java/com/isentropy/accumulo/iterators/DeserializedFilter.java) and [DeserializedTransformingIterator](https://github.com/isentropy/accumulo-collections/blob/master/src/main/java/com/isentropy/accumulo/iterators/DeserializedTransformingIterator.java). Some examples of user-defined derived maps are in the separate [Experimental](Experimental) package, including (probably **insecure**) [transformations and filters in Javascript](https://github.com/isentropy/accumulo-collections/blob/master/experimental/src/main/java/com/isentropy/accumulo/experimental/mappers/JavaScriptMappers.java). As an example of user-defined JavaScript-derived maps, consider:
 
@@ -94,7 +112,7 @@ Server side aggregates are computed using [Accumulo Iterators] (https://accumulo
     System.out.println("submap size = "+submap.size());
 
 #### Timeout features
-Timeout can be set only on the primary AccumuloSortedMap, not on derived maps. Timeout occurs on the tablet servers and uses [AgeOffFilter] (https://accumulo.apache.org/1.7/accumulo_user_manual#_setting_iterators_via_the_shell) internally.
+Timeout can be set only on the primary AccumuloSortedMap, not on derived maps. Timeout occurs on the tablet servers and uses [AgeOffFilter] (https://accumulo.apache.org/1.7/accumulo_user_manual#_setting_iterators_via_the_shell) internally for major and minor compaction, ie **timed out entries are deleted from Accumulo**.
 
     //each key has a last modification timestamp from Accumulo:
     long insertTimestamp = asm.getTimestamp(100);
