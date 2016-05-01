@@ -26,13 +26,13 @@ AccumuloSortedMap works as you would expect a java [SortedMap] (https://docs.ora
 Another important thing to understand is the way that derived maps (eg subMap(), headMap(), tailMap(), sample()) work. Derived maps are map views that see a transformed range of the base Accumulo table, and are implemented by stacking iterators (server-side) and modifying the scanner's range. Derived maps don't actually touch the root map data, they modify what you see from the root map data. Consequently **derived maps functions are fast and can be chained**. For example, if you want a to sample half of a map's entries from 10 to 20, you can call `map.subMap(10,20).sample(.5)`.  Derived maps always implement [AccumuloSortedMapBase](https://github.com/isentropy/accumulo-collections/blob/master/src/main/java/com/isentropy/accumulo/collections/AccumuloSortedMapBase.java), and attempts to write to a derived map will throw an UnsupportedOperationException (ie they are **read-only**). You can however, save the derived map as a new base map with putAll().
 
 #### putAll() and importAll(), and saving derived maps
-The putAll and importAll methods in [AccumuloSortedMap](https://github.com/isentropy/accumulo-collections/blob/master/src/main/java/com/isentropy/accumulo/collections/AccumuloSortedMap.java) **batch writes** to Accumulo, unlike put(). You can save you derived map using putAll:
+The putAll and importAll methods in [AccumuloSortedMap](https://github.com/isentropy/accumulo-collections/blob/master/src/main/java/com/isentropy/accumulo/collections/AccumuloSortedMap.java) **batch writes** to Accumulo, unlike put(). You can save a derived map using putAll:
 
     AccumuloSortedMap savedSubmap = new AccumuloSortedMap(c,"submap_table_name");
     //you can change serialization here: savedSubmap.setKeySerde(newKeySerde).setValueSerde(newValueSerde);
     savedSubmap.putAll(originalMap.subMap(100,200));
 
-You can even transform the keys and values when saving a new map from an old by implementing a [KeyValueTransformer](https://github.com/isentropy/accumulo-collections/blob/master/src/main/java/com/isentropy/accumulo/collections/transform/KeyValueTransformer.java). For example, this KeyValueTransformer will invert the keys and values in the new map:
+You can also transform the keys and values when saving a new map from an old by implementing a [KeyValueTransformer](https://github.com/isentropy/accumulo-collections/blob/master/src/main/java/com/isentropy/accumulo/collections/transform/KeyValueTransformer.java). For example, this KeyValueTransformer will invert the keys and values in the new map:
 
     AccumuloSortedMap invertedMap = new AccumuloSortedMap(c,"inverted_table_name");
     invertedMap.putAll(originalMap,new KeyValueTransformer(){
@@ -46,21 +46,11 @@ You can even transform the keys and values when saving a new map from an old by 
 Aside from batching, putAll() and importAll() do not do anything special on the tablet servers. The import data all passes through the local machine to Accumulo. The optional [KeyValueTransformer](https://github.com/isentropy/accumulo-collections/blob/master/src/main/java/com/isentropy/accumulo/collections/transform/KeyValueTransformer.java) runs locally.
   
 #### User-Defined Derived Maps and Experimental Features
-It is easy to define you own derived maps by implementing [DerivedMapper](https://github.com/isentropy/accumulo-collections/blob/master/src/main/java/com/isentropy/accumulo/collections/DerivedMapper.java). You can also write  iterators that operate directly on deserialized key/values by extending [DeserializedFilter](https://github.com/isentropy/accumulo-collections/blob/master/src/main/java/com/isentropy/accumulo/iterators/DeserializedFilter.java) and [DeserializedTransformingIterator](https://github.com/isentropy/accumulo-collections/blob/master/src/main/java/com/isentropy/accumulo/iterators/DeserializedTransformingIterator.java). Some examples of user-defined derived maps are in the separate [Experimental](Experimental) package, including (probably **insecure**) [transformations and filters in Javascript](https://github.com/isentropy/accumulo-collections/blob/master/experimental/src/main/java/com/isentropy/accumulo/experimental/mappers/JavaScriptMappers.java). As an example of user-defined JavaScript-derived maps, consider:
+It is easy to define you own derived maps by implementing [DerivedMapper](https://github.com/isentropy/accumulo-collections/blob/master/src/main/java/com/isentropy/accumulo/collections/DerivedMapper.java), which stacks a new iterator with options. You should consider extending [DeserializedFilter](https://github.com/isentropy/accumulo-collections/blob/master/src/main/java/com/isentropy/accumulo/iterators/DeserializedFilter.java) or [DeserializedTransformingIterator](https://github.com/isentropy/accumulo-collections/blob/master/src/main/java/com/isentropy/accumulo/iterators/DeserializedTransformingIterator.java), which handle serialization and allow you to operate directly on the map objects. Some examples of user-defined derived maps are in the separate [Experimental](Experimental) package, including (probably **insecure**) [transformations and filters in Javascript](https://github.com/isentropy/accumulo-collections/blob/master/experimental/src/main/java/com/isentropy/accumulo/experimental/mappers/JavaScriptMappers.java). As an example of user-defined JavaScript-derived maps, consider:
 
     asm.subMap(100, 200).sample(.5).deriveMap(jsFilter("k % 2 == 0")).deriveMap(jsTransform("v*5"))
 
-which generates a map whose keys are a 50% sample of even keys from 100 to 200, and whose values are 5 times the original values. "k" and "v" bind to the deserialized key and value objects in [ScriptFilter](https://github.com/isentropy/accumulo-collections/blob/master/experimental/src/main/java/com/isentropy/accumulo/experimental/iterators/ScriptFilter.java) and [ScriptTransformingIterator](https://github.com/isentropy/accumulo-collections/blob/master/experimental/src/main/java/com/isentropy/accumulo/experimental/iterators/ScriptTransformingIterator.java). The Javascript transform can also be applied to java Object values that javascript understands. In the below example, a javascript transform manipulates a java Map: 
-
-    AccumuloSortedMap mapOfLongToMap = new AccumuloSortedMap(c,"mytable2");
-    for(long x=0;x<10;x++){
-      Map m = new HashMap();
-      m.put("twox", 2*x);
-      m.put("threex", 3*x);
-      mapOfLongToMap.put(x,m);
-    }
-    // this is a map of [x,6x]
-    mapOfLongToMap.deriveMap(jsTransform("k + v['twox'] + v['threex']")).dump(System.out);;
+which generates a map whose keys are a 50% sample of even keys from 100 to 200, and whose values are 5 times the original values. "k" and "v" bind to the deserialized key and value objects in [ScriptFilter](https://github.com/isentropy/accumulo-collections/blob/master/experimental/src/main/java/com/isentropy/accumulo/experimental/iterators/ScriptFilter.java) and [ScriptTransformingIterator](https://github.com/isentropy/accumulo-collections/blob/master/experimental/src/main/java/com/isentropy/accumulo/experimental/iterators/ScriptTransformingIterator.java). More info about server-side Javascript filters and transforms [here](https://github.com/isentropy/accumulo-collections/wiki/Experimental#server-side-javascript-transforms-and-filters-probably-insecure)
 
 ## Code samples:
 
