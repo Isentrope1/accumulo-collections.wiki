@@ -5,7 +5,7 @@ The ./experimental package contains features for testing.
 ### Server-side JavaScript transforms and filters. PROBABLY INSECURE
 See [transformations and filters in Javascript](https://github.com/isentropy/accumulo-collections/blob/master/experimental/src/main/java/com/isentropy/accumulo/experimental/mappers/JavaScriptMappers.java) for code that implements javascript based transforming and filter iterators. The sever-side script running iterators iterators do **no security checks** on the script.
 
-As an example of user-defined JavaScript-derived maps, consider:
+As an example of user-defined JavaScript-(derived maps)[https://github.com/isentropy/accumulo-collections/wiki#derived-maps], consider:
 
     asm.subMap(100, 200).sample(.5).deriveMap(jsFilter("k % 2 == 0")).deriveMap(jsTransform("v*5"))
 
