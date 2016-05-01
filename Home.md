@@ -94,7 +94,7 @@ AccumuloSortedMap can return a derived map that is a sample view of the original
     long now = System.System.currentTimeMillis();
     // sample 40% of submap entries based on the ordering of seed "randomseed", ignore entries after now
     submap.sample(0,.4,"samplingseed",now).dump(System.out);
-    // should be the SAME set as above (minus deleted entries) because seed and hash range are the same
+    // should always be the SAME set as above (except for modified/delete entries) because seed and hash range are the same
     submap.sample(0,.4,"samplingseed",now).dump(System.out);
 		
 #### Server-side Aggregates
