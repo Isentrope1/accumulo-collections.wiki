@@ -43,7 +43,8 @@ You can even transform the keys and values when saving a new map from an old by 
 
 [importAll()](https://github.com/isentropy/accumulo-collections/blob/master/src/main/java/com/isentropy/accumulo/collections/AccumuloSortedMap.java#L466) is like putAll, but take an Iterator<Entry> as an argument. This can be used to import entries from other sources, like files.
 
- 
+Aside from batching, putAll() and importAll() do not do anything special on the tablet servers. The import data all passes through the local machine to Accumulo.
+  
 #### User-Defined Derived Maps and Experimental Features
 It is easy to define you own derived maps by implementing [DerivedMapper](https://github.com/isentropy/accumulo-collections/blob/master/src/main/java/com/isentropy/accumulo/collections/DerivedMapper.java). You can also write  iterators that operate directly on deserialized key/values by extending [DeserializedFilter](https://github.com/isentropy/accumulo-collections/blob/master/src/main/java/com/isentropy/accumulo/iterators/DeserializedFilter.java) and [DeserializedTransformingIterator](https://github.com/isentropy/accumulo-collections/blob/master/src/main/java/com/isentropy/accumulo/iterators/DeserializedTransformingIterator.java). Some examples of user-defined derived maps are in the separate [Experimental](Experimental) package, including (probably **insecure**) [transformations and filters in Javascript](https://github.com/isentropy/accumulo-collections/blob/master/experimental/src/main/java/com/isentropy/accumulo/experimental/mappers/JavaScriptMappers.java). As an example of user-defined JavaScript-derived maps, consider:
 
