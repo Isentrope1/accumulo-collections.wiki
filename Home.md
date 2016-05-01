@@ -3,7 +3,7 @@ Accumulo Collections is a library by [Isentropy](http://isentropy.com) that cont
 
 AccumuloSortedMap also provides a number of extra features that are not normally seen in java Collections like entry timeout, server-side aggregates, partitioning and sampling. Accumulo [iterators](https://accumulo.apache.org/1.7/accumulo_user_manual.html#_iterators) can be stacked seamlessly over existing maps to make new, [derived maps](https://github.com/isentropy/accumulo-collections/wiki#derived-maps). 
 
-Preliminary benchmark tests on MiniAccumulo and MockAccumlo suggest Accumulo Collections is very lightweight and operates almost as fast as the raw Accumulo API. See [Benchmarks](Benchmarks).
+Preliminary benchmark tests on MiniAccumulo and MockAccumulo suggest Accumulo Collections is very lightweight and operates almost as fast as the raw Accumulo API. See [Benchmarks](Benchmarks).
 
 See [Changelog](Changelog) for version info and email bug reports and feature requests to jwolff@isentropy.com.
 
