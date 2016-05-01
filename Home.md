@@ -32,7 +32,7 @@ The putAll and importAll methods in [AccumuloSortedMap](https://github.com/isent
     //you can change serialization here: savedSubmap.setKeySerde(newKeySerde).setValueSerde(newValueSerde);
     savedSubmap.putAll(originalMap.subMap(100,200));
 
-You can also transform the keys and values when saving a new map from an old by implementing a [KeyValueTransformer](https://github.com/isentropy/accumulo-collections/blob/master/src/main/java/com/isentropy/accumulo/collections/transform/KeyValueTransformer.java). For example, this KeyValueTransformer will invert the keys and values in the new map:
+You can also transform the keys and values (ie **reindex**) when saving a new map from an old by implementing a [KeyValueTransformer](https://github.com/isentropy/accumulo-collections/blob/master/src/main/java/com/isentropy/accumulo/collections/transform/KeyValueTransformer.java). For example, this KeyValueTransformer will invert the keys and values in the new map:
 
     AccumuloSortedMap invertedMap = new AccumuloSortedMap(c,"inverted_table_name");
     invertedMap.putAll(originalMap,new KeyValueTransformer(){
@@ -50,7 +50,7 @@ It is easy to define you own derived maps by implementing [DerivedMapper](https:
 
     asm.subMap(100, 200).sample(.5).deriveMap(jsFilter("k % 2 == 0")).deriveMap(jsTransform("v*5"))
 
-which generates a map whose keys are a 50% sample of even keys from 100 to 200, and whose values are 5 times the original values. "k" and "v" bind to the deserialized key and value objects in [ScriptFilter](https://github.com/isentropy/accumulo-collections/blob/master/experimental/src/main/java/com/isentropy/accumulo/experimental/iterators/ScriptFilter.java) and [ScriptTransformingIterator](https://github.com/isentropy/accumulo-collections/blob/master/experimental/src/main/java/com/isentropy/accumulo/experimental/iterators/ScriptTransformingIterator.java). More info about server-side Javascript filters and transforms [here](https://github.com/isentropy/accumulo-collections/wiki/Experimental#server-side-javascript-transforms-and-filters-probably-insecure)
+which generates a map whose keys are a 50% sample of even keys from 100 to 200, and whose values are 5 times the original values. "k" and "v" bind to the deserialized key and value objects in [ScriptFilter](https://github.com/isentropy/accumulo-collections/blob/master/experimental/src/main/java/com/isentropy/accumulo/experimental/iterators/ScriptFilter.java) and [ScriptTransformingIterator](https://github.com/isentropy/accumulo-collections/blob/master/experimental/src/main/java/com/isentropy/accumulo/experimental/iterators/ScriptTransformingIterator.java). More info about server-side Javascript filters and transforms [HERE](https://github.com/isentropy/accumulo-collections/wiki/Experimental#server-side-javascript-transforms-and-filters-probably-insecure)
 
 ## Code samples:
 
