@@ -41,7 +41,7 @@ You can also transform the keys and values (ie **reindex**) when saving a new ma
 	    return new AbstractMap.SimpleEntry(fv,fk);
 	}});
 
-[importAll()](https://github.com/isentropy/accumulo-collections/blob/master/src/main/java/com/isentropy/accumulo/collections/AccumuloSortedMap.java#L466) is like putAll, but take an Iterator<Entry> as an argument. This can be used to import entries from other sources, like files.
+[importAll()](https://github.com/isentropy/accumulo-collections/blob/master/src/main/java/com/isentropy/accumulo/collections/AccumuloSortedMap.java#L466) is like putAll, but take an Iterator<Entry> as an argument. This can be used to import entries from other sources, like [input streams and files](https://github.com/isentropy/accumulo-collections/blob/master/src/main/java/com/isentropy/accumulo/util/TsvInputStreamIterator.java).
 
 Aside from batching, putAll() and importAll() do not do anything special on the tablet servers. The import data all passes through the local machine to Accumulo. The optional [KeyValueTransformer](https://github.com/isentropy/accumulo-collections/blob/master/src/main/java/com/isentropy/accumulo/collections/transform/KeyValueTransformer.java) runs locally.
   
@@ -50,7 +50,7 @@ It is easy to define you own derived maps by implementing [DerivedMapper](https:
 
     asm.subMap(100, 200).sample(.5).deriveMap(jsFilter("k % 2 == 0")).deriveMap(jsTransform("v*5"))
 
-which generates a map whose keys are a 50% sample of even keys from 100 to 200, and whose values are 5 times the original values. "k" and "v" bind to the deserialized key and value objects in [ScriptFilter](https://github.com/isentropy/accumulo-collections/blob/master/experimental/src/main/java/com/isentropy/accumulo/experimental/iterators/ScriptFilter.java) and [ScriptTransformingIterator](https://github.com/isentropy/accumulo-collections/blob/master/experimental/src/main/java/com/isentropy/accumulo/experimental/iterators/ScriptTransformingIterator.java). More info about server-side Javascript filters and transforms [HERE](https://github.com/isentropy/accumulo-collections/wiki/Experimental#server-side-javascript-transforms-and-filters-probably-insecure)
+which generates a map whose keys are a 50% sample of even keys from 100 to 200, and whose values are 5 times the original values. "k" and "v" bind to the deserialized key and value objects in [ScriptFilter](https://github.com/isentropy/accumulo-collections/blob/master/experimental/src/main/java/com/isentropy/accumulo/experimental/iterators/ScriptFilter.java) and [ScriptTransformingIterator](https://github.com/isentropy/accumulo-collections/blob/master/experimental/src/main/java/com/isentropy/accumulo/experimental/iterators/ScriptTransformingIterator.java). More info about [server-side Javascript filters and transforms here](https://github.com/isentropy/accumulo-collections/wiki/Experimental#server-side-javascript-transforms-and-filters-probably-insecure)
 
 ## Code samples:
 
