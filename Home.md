@@ -99,10 +99,11 @@ AccumuloSortedMap can return a derived map that is a sample view of the original
     submap.sample(.5).dump(System.out);
     // this should be a DIFFERENT set because the seed is random in both calls to sample()
     submap.sample(.5).dump(System.out);
-    // sample 40% of submap entries based on the ordering of seed "randomseed"
-    submap.sample(0,.4,"samplingseed").dump(System.out);
-    // should be the SAME set as above if map hasn't changed because seed and hash range are the same
-    submap.sample(0,.4,"samplingseed").dump(System.out);
+    long now = System.System.currentTimeMillis();
+    // sample 40% of submap entries based on the ordering of seed "randomseed", ignore entries after now
+    submap.sample(0,.4,"samplingseed",now).dump(System.out);
+    // should be the SAME set as above (minus deleted entries) because seed and hash range are the same
+    submap.sample(0,.4,"samplingseed",now).dump(System.out);
 		
 #### Server-side Aggregates
 Server side aggregates are computed using [Accumulo Iterators] (https://accumulo.apache.org/1.7/accumulo_user_manual.html#_iterators). The iterators compute an aggregate object on each tablet server, and AccumuloSortedMap aggregates the tablet aggregates locally. It's analogous [MapReduce](https://en.wikipedia.org/wiki/MapReduce) with # mappers = # tablet servers, and # reducers = 1. Aggregates are implemented using derived maps of [AggregateIterator](https://github.com/isentropy/accumulo-collections/blob/master/src/main/java/com/isentropy/accumulo/iterators/AggregateIterator.java).
