@@ -58,7 +58,7 @@ which generates a map whose keys are a 50% sample of even keys from 100 to 200, 
 
 Here's a demo some of AccumuloSortedMap's features:
 #### Create an AccumuloSortedMap
-You create an AccumuloSortedMap by passing a Connector and table name to its constructor, or by calling makeMap() from an [AccumuloSortedMapFactory](AccumuloSortedMapFactory). AccumuloSortedMapFactory stores the configuration of maps (serdes, etc) so that they come out preconfigured.
+You create an AccumuloSortedMap by passing a Connector and table name to its constructor, or by calling makeMap() from an [AccumuloSortedMapFactory](https://github.com/isentropy/accumulo-collections/wiki/AccumuloSortedMapFactory). AccumuloSortedMapFactory stores the configuration of maps (serdes, etc) so that they come out preconfigured.
 
     // Connector c = new ZooKeeperInstance(instanceName,zookeepers).getConnector(myUsername, new    PasswordToken(myPassword));
     // or use mock instance for testing
@@ -133,7 +133,9 @@ If you want to use another Object type as key in a sorted map, you should implem
 
 You can use any SerDe you like for the map's values. The server-side iterators are passed the classname of the SerDe when computing aggregates and derived maps. Customs SerDes must be available to the tablet server classloaders in order to process aggregates.
 
-[JavaSerializationSerde](https://github.com/isentropy/accumulo-collections/blob/master/src/main/java/com/isentropy/accumulo/collections/io/JavaSerializationSerde.java) is the default SerDe for key and value in AccumuloSortedMap. 
+[JavaSerializationSerde](https://github.com/isentropy/accumulo-collections/blob/master/src/main/java/com/isentropy/accumulo/collections/io/JavaSerializationSerde.java) is the default SerDe for key and value in AccumuloSortedMap(). 
+
+See [AccumuloSortedMapFactory](https://github.com/isentropy/accumulo-collections/wiki/AccumuloSortedMapFactory), which is useful for generating maps with preconfigured SerDes. 
 
 ## Performance Benchmarks
 See [Benchmarks](Benchmarks). 
