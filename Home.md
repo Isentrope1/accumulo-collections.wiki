@@ -17,6 +17,7 @@ See [Changelog](Changelog) for version info and email bug reports and feature re
 The compiled jar is located in target/accumulo-collections*.jar.
 
 ## Installing
+You can test Accumulo Collections locally using [MockAccumulo](https://accumulo.apache.org/1.4/user_manual/Development_Clients.html#a-idmockaccumuloa-mock-accumulo) (simplest) or [MiniAccumulo](https://accumulo.apache.org/1.4/user_manual/Development_Clients.html#a-idminiaccumuloclustera-mini-accumulo-cluster).
 
 Required in order to use many server-side features : In order to benefit from the server-side aggregates, you must install the jar
 where the [tablet server](https://accumulo.apache.org/1.7/accumulo_user_manual.html#_tablet_server) classloaders can find it. You can install the jar in each tablet server's library directory, or you can configure the [VFS](https://blogs.apache.org/accumulo/entry/the_accumulo_classloader) library feature in HDFS and share the jar there (easier IMO). The jar contains [iterators](https://accumulo.apache.org/1.7/accumulo_user_manual.html#_iterators) and [SerDes](https://cwiki.apache.org/confluence/display/Hive/SerDe) needed to compute the server-side aggregates.
@@ -78,6 +79,8 @@ You create an AccumuloSortedMap by passing a Connector and table name to its con
     }
     //=200
     asm.get(100);
+    // gets insert timestamp from Accumulo
+    long insertTimestamp = asm.getTimestamp(100);
 
 #### SortedMap features
     AccumuloSortedMapBase submap = asm.subMap(10, 20);
@@ -97,19 +100,26 @@ AccumuloSortedMap can return a derived map that is a sample view of the original
  
     long freezeTs = System.System.currentTimeMillis();
     // sample 40% of submap entries based on the ordering of seed "samplingseed", ignore entries after freezeTs
-    submap.sample(0,.4,"samplingseed",freezeTs).dump(System.out);
+    submap.sample(0,.4,"samplingseed",0,freezeTs).dump(System.out);
 
     // should always be the SAME map as above (except for modified/deleted entries within sample)
     // because seed and hash range are the same. Ignores entries modified after freezeTs.
-    submap.sample(0,.4,"samplingseed",freezeTs).dump(System.out);
-		
+    submap.sample(0,.4,"samplingseed",0,freezeTs).dump(System.out);
+    // same as submap.sample(0,.4,"samplingseed").timeFilter(0,freezeTs). see below
+
+#### Timestamp-based Submap
+
+    asm.timeFilter(fromTimeMs,toTimeMs)		
+    
 #### Server-side Aggregates
 Server side aggregates are computed using [Accumulo Iterators] (https://accumulo.apache.org/1.7/accumulo_user_manual.html#_iterators). The iterators compute an aggregate object on each tablet server, and AccumuloSortedMap aggregates the tablet aggregates locally. It's analogous [MapReduce](https://en.wikipedia.org/wiki/MapReduce) with # mappers = # tablet servers, and # reducers = 1. Aggregates are implemented using derived maps of [AggregateIterator](https://github.com/isentropy/accumulo-collections/blob/master/src/main/java/com/isentropy/accumulo/iterators/AggregateIterator.java).
  
     //numerical stats work for values that are instances of Number
-    System.out.println("submap value mean = "+MapAggregates.valueStats(submap).getMean());
+    MapAggregates.valueStats(submap).getMean();
     //size() is also computed on tablet servers
-    System.out.println("submap size = "+submap.size());
+    submap.size();
+    // returns a long containing int checksums of key and value objects. computed on tablet servers
+    long checksum = submap.checksum();
 
 #### Timeout features
 Timeout can be set only on the primary AccumuloSortedMap, not on derived maps. Timeout occurs on the tablet servers and uses [AgeOffFilter] (https://accumulo.apache.org/1.7/accumulo_user_manual#_setting_iterators_via_the_shell) internally for major and minor compaction, ie **timed out entries are deleted from Accumulo**.
