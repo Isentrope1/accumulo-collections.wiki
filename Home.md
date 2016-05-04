@@ -67,13 +67,10 @@ You create an AccumuloSortedMap by passing a Connector and table name to its con
     Connector c = new MockInstance().getConnector("root", new PasswordToken());
     AccumuloSortedMap asm = new AccumuloSortedMap(c,"mytable");
     asm.setKeySerde(new LongBinarySerde()).setValueSerde(new LongBinarySerde());
-    // if you set the map to read-only, put operations will throw an UnsupportedOperationException
-    asm.setReadOnly(true);
 
 
 
 #### Map features
-
     //load some map entries
     for(long i=0;i<1000;i++){
       asm.put(i, 2*i);
@@ -82,6 +79,8 @@ You create an AccumuloSortedMap by passing a Connector and table name to its con
     asm.get(100);
     // gets insert timestamp from Accumulo
     long insertTimestamp = asm.getTimestamp(100);
+    // if you set the map to read-only, put operations will throw an UnsupportedOperationException
+    asm.setReadOnly(true);
 
 #### SortedMap features
     AccumuloSortedMapBase submap = asm.subMap(10, 20);
