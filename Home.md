@@ -1,13 +1,11 @@
-# Acccumulo Collections: Feature-Rich Java Collections Backed by Accumulo
+# Feature-Rich Java Collections Backed by Accumulo
 
 ## Overview
-Accumulo Collections is a library by [Isentropy](http://isentropy.com) that enables developers to use the powerful distributed features of [Accumulo](https://accumulo.apache.org) via the familiar Java Collections interface. Accumulo is a giant sorted map with rich server-side functionality, and our [AccumuloSortedMap](https://github.com/isentropy/accumulo-collections/blob/master/src/main/java/com/isentropy/accumulo/collections/AccumuloSortedMap.java) is a robust java [SortedMap](https://docs.oracle.com/javase/7/docs/api/java/util/SortedMap.html) implementation that also provides a number of extra server-side features that are not normally seen in java Collections like entry timeout, aggregates, filtering, value transformation, partitioning and sampling. Accumulo [iterators](https://accumulo.apache.org/1.7/accumulo_user_manual.html#_iterators) can be stacked seamlessly over existing maps to make new, [derived maps](https://github.com/isentropy/accumulo-collections/wiki#derived-maps). 
+Accumulo Collections is a lightweight library by [Isentropy](http://isentropy.com) that dramatically simplifies Accumulo development by enabling developers to use the powerful distributed features of [Accumulo](https://accumulo.apache.org) via the familiar Java Collections interface. Accumulo is a giant sorted map with rich server-side functionality, and our [AccumuloSortedMap](https://github.com/isentropy/accumulo-collections/blob/master/src/main/java/com/isentropy/accumulo/collections/AccumuloSortedMap.java) is a robust java [SortedMap](https://docs.oracle.com/javase/7/docs/api/java/util/SortedMap.html) implementation that also provides a number of extra server-side features that are not normally seen in java Collections like entry timeout, aggregates, filtering, value transformation, partitioning and sampling. Accumulo [iterators](https://accumulo.apache.org/1.7/accumulo_user_manual.html#_iterators) can be stacked seamlessly over existing maps to make new, [derived maps](https://github.com/isentropy/accumulo-collections/wiki#derived-maps). 
 
-When used with a properly configured Accumulo and backing [HDFS](https://hadoop.apache.org/docs/stable/hadoop-project-dist/hadoop-hdfs/HdfsUserGuide.html), the collections are distributed, fault tolerant, concurrently accessible, fast and enormously scalable. 
+When used with a properly configured Accumulo and backing [HDFS](https://hadoop.apache.org/docs/stable/hadoop-project-dist/hadoop-hdfs/HdfsUserGuide.html), the collections are distributed, fault tolerant, concurrently accessible, fast and enormously scalable.  
 
-AccumuloSortedMap 
-
-Preliminary benchmark tests on MiniAccumulo and MockAccumulo suggest Accumulo Collections is very lightweight and operates almost as fast as the raw Accumulo API. See [Benchmarks](Benchmarks).
+Preliminary benchmark tests on MiniAccumulo and MockAccumulo suggest that the Accumulo Collections layer adds very little overhead. See [Benchmarks](Benchmarks).
 
 See [Changelog](Changelog) for version info and email bug reports and feature requests to jwolff@isentropy.com.
 
