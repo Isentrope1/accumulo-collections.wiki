@@ -1,7 +1,13 @@
 # Feature-Rich Java Collections Backed by Accumulo
 
 ## Overview
-Accumulo Collections is a lightweight library by [Isentropy](http://isentropy.com) that dramatically simplifies development of fast NoSQL applications by encapsulating many powerful, distributed features of [Accumulo](https://accumulo.apache.org) in the familiar Java Collections interface. Accumulo is a giant sorted map with rich server-side functionality, and our [AccumuloSortedMap](https://github.com/isentropy/accumulo-collections/blob/master/src/main/java/com/isentropy/accumulo/collections/AccumuloSortedMap.java) is a robust java [SortedMap](https://docs.oracle.com/javase/7/docs/api/java/util/SortedMap.html) implementation that is backed by an Accumulo table. It handles serialization and foreign keys, and provides extensive server-side features like entry timeout, aggregates, filtering, efficient one-to-many mapping, partitioning and sampling. You can define your own Accumulo [iterators](https://accumulo.apache.org/1.7/accumulo_user_manual.html#_iterators) to [derive new maps (transformations, aggregates, etc)](https://github.com/isentropy/accumulo-collections/wiki#derived-maps) in parallel on the Accumulo [tablet servers](https://accumulo.apache.org/1.7/accumulo_user_manual.html#_tablet_server).
+Accumulo Collections is a lightweight library by [Isentropy](http://isentropy.com) that dramatically simplifies development of fast NoSQL applications by encapsulating many powerful, distributed features of [Accumulo](https://accumulo.apache.org) in the familiar Java Collections interface. Accumulo is a giant sorted map with rich server-side functionality, and our [AccumuloSortedMap](https://github.com/isentropy/accumulo-collections/blob/master/src/main/java/com/isentropy/accumulo/collections/AccumuloSortedMap.java) is a robust java [SortedMap](https://docs.oracle.com/javase/7/docs/api/java/util/SortedMap.html) implementation that is backed by an Accumulo table. It handles serialization and foreign keys, and provides extensive server-side features like entry timeout, aggregates, filtering, efficient one-to-many mapping, partitioning and sampling. You can [define your own distributed transformations, aggregates, etc](https://github.com/isentropy/accumulo-collections/wiki#user-defined-derived-maps-and-experimental-features) by implementing Accumulo [iterators](https://accumulo.apache.org/1.7/accumulo_user_manual.html#_iterators) that operate on deserialized java Objects.
+
+## Table of Contents
+* [Building](https://github.com/isentropy/accumulo-collections/wiki#building)
+* [Installing](https://github.com/isentropy/accumulo-collections/wiki#installing)
+* [Overview]((https://github.com/isentropy/accumulo-collections/wiki#installing)
+* [Usage]((https://github.com/isentropy/accumulo-collections/wiki#usage)
 
 When used with a properly configured Accumulo and backing [HDFS](https://hadoop.apache.org/docs/stable/hadoop-project-dist/hadoop-hdfs/HdfsUserGuide.html), the collections are distributed, fault tolerant, concurrently accessible, fast and enormously scalable. 
 
@@ -24,8 +30,22 @@ You can test Accumulo Collections locally using [MockAccumulo](https://accumulo.
 Required in order to use many server-side features : In order to benefit from the server-side aggregates, you must install the jar
 where the [tablet server](https://accumulo.apache.org/1.7/accumulo_user_manual.html#_tablet_server) classloaders can find it. You can install the jar in each tablet server's library directory, or you can configure the [VFS](https://blogs.apache.org/accumulo/entry/the_accumulo_classloader) library feature in HDFS and share the jar there (easier IMO). The jar contains [iterators](https://accumulo.apache.org/1.7/accumulo_user_manual.html#_iterators) and [SerDes](https://cwiki.apache.org/confluence/display/Hive/SerDe) needed to compute the server-side aggregates.
 
-## Getting Started
+## Overview
+### Getting Started
 AccumuloSortedMap works as you would expect a java [SortedMap] (https://docs.oracle.com/javase/7/docs/api/java/util/SortedMap.html) to work, but first **see the important notes about [SerDes and Serialization](https://github.com/isentropy/accumulo-collections/wiki#serdes-and-serialization) below.** Also, note that the get() command returns a deserialized value object represented by the bytes in Accumulo (ie a **copy**). If you modify a value object, changes will not be saved in the map until you put() it. This is in contrast to common java maps which return the in-memory value object uncopied.
+
+### Instantiating AccumuloSortedMap
+There are 2 ways to construct an AccumuloSortedMap: manual construction or factory construction (cleaner). First, create an Accumulo Connector. To test with MockAccumulo use:
+
+     Connector conn = new MockInstance().getConnector("root", new PasswordToken());
+
+
+#### Direct Construction
+With direct construction, you specify the Accumulo table that will be used to store the map, and configure your [SerDes](https://github.com/isentropy/accumulo-collections/wiki#serdes-and-serialization) in java code.
+
+    AccumuloSortedMap<Long,Long> map = new AccumuloSortedMap(conn,"map_table_name");
+
+
 
 ### Derived Maps
 One of the most powerful features of AccumuloSortedMap is the ability to quickly derive transformed maps.
