@@ -12,8 +12,8 @@ Accumulo Collections is a lightweight library by [Isentropy](http://isentropy.co
  * [Derived Maps Abstract Iterators](https://github.com/isentropy/accumulo-collections/wiki#derived-maps-abstract-accumulo-iterators)
   * [User-Defined Derived Maps](https://github.com/isentropy/accumulo-collections/wiki#user-defined-derived-maps)
  * [Bulk Import and Saving Derived Maps](https://github.com/isentropy/accumulo-collections/wiki#bulk-import-putall-and-importall-and-saving-derived-maps) 
- * Foreign Keys
- * Many-to-One Mapping
+ * [Foreign Keys](https://github.com/isentropy/accumulo-collections/wiki#foreign-keys)
+ * [Many-to-One Mapping](https://github.com/isentropy/accumulo-collections/wiki#many-to-one-mapping)
  * [Notes on SerDes and serialization](https://github.com/isentropy/accumulo-collections/wiki#serdes-and-serialization)
 * [Feature demo and code samples](https://github.com/isentropy/accumulo-collections/wiki#usage)
 
@@ -92,7 +92,7 @@ You can also transform the keys and values (ie **reindex**) when saving a new ma
 Aside from batching, putAll() and importAll() do not do anything special on the tablet servers. The import data all passes through the **local** machine to Accumulo. The optional [KeyValueTransformer](https://github.com/isentropy/accumulo-collections/blob/master/src/main/java/com/isentropy/accumulo/collections/transform/KeyValueTransformer.java) runs **locally**.
 
 ### Foreign Keys
-Accumulo Collections supports foreign keys with no strict checking. The [ForeignKey](https://github.com/isentropy/accumulo-collections/blob/master/src/main/java/com/isentropy/accumulo/collections/ForeignKey.java) object points to a key in another table by wrapping (**String** : target table [factory name](https://github.com/isentropy/accumulo-collections/wiki/AccumuloSortedMapFactory), **String** : table name within factory, **Object** : key in table ).
+Accumulo Collections supports foreign keys with no strict checking. The [ForeignKey](https://github.com/isentropy/accumulo-collections/blob/master/src/main/java/com/isentropy/accumulo/collections/ForeignKey.java) object points to a key in another table by wrapping (**String** : target table [factory name](https://github.com/isentropy/accumulo-collections/wiki/AccumuloSortedMapFactory), **String** : table name within factory, **Object** : key in table).
 Here's an example of ForeignKey usage:
  
     AccumuloSortedMapFactory fact = new AccumuloSortedMapFactory(conn,"factory_table_table");
@@ -106,7 +106,34 @@ Here's an example of ForeignKey usage:
     System.out.println(m2.get("key2").resolve(conn));
 
 ### Many-to-One Mapping
+Accumulo allows one [row+column](https://accumulo.apache.org/1.7/accumulo_user_manual.html#_data_model) to map to multiple values, and the [Versioning Iterator](https://accumulo.apache.org/1.7/accumulo_user_manual.html#_versioning_iterators_and_timestamps) controls how many values are displayed. The setMultiMap(int max_values) method enables multiple values to be stored for each key in something like a history. If you have multiMap enabled, you can see the history for each key using:
 
+   // get an Iterator over all values of key 
+   Iterator<V> getAll(Object key)
+   // get Iterator over all key/value entries, including multiple values
+   Iterator<Entry<K,V>> multiEntryIterator()
+
+You can also compute aggregates for each key, similar to SQL statements like 'SELECT SUM(value) ... GROUP BY key'. **The aggregates run on-the-fly as Iterators on the tablet servers.** The following example shows how to computer the mean and max value for each key. 
+
+    AccumuloSortedMap<Number,Number> mm = new AccumuloSortedMap(c,Util.randomHexString(10));
+    //unlimited value history for each key
+    mm.setMultiMap(-1);
+    mm.put(1, 2);
+    mm.put(1, 3);
+    mm.put(1, 4);
+    mm.put(2, 22);
+    StatisticalSummary row1= mm.rowStats().get(1);
+    //get key 1's stats
+    assertTrue(row1.getMean()==3.0);
+    assertTrue(row1.getMax()==4.0);
+    // size should reflect # keys
+    assertTrue(mm.size()==2);
+    // count multiple values
+    assertTrue(mm.sizeAsLong(true) == 4);
+    //sum all values, looking at 1 value per key.  4 +22
+    assertTrue(mm.valueStats().getSum() == 26);
+    //sum all values, looking at multiple values per key. 2+3+4+22
+    assertTrue(mm.valueStats(true).getSum() == 31);
 
 ### SerDes and Serialization
  **In order to use sorted map features (eg submap, firstKey) you must ensure that the byte serialization of your keys has the same sort order as your keys**. Regular map features (eg get, put, delete) and [derived maps](https://github.com/isentropy/accumulo-collections/wiki#derived-maps) that ignore key order will work with any key serialization. Accumulo uses [BytesWritable](https://hadoop.apache.org/docs/r2.6.1/api/org/apache/hadoop/io/BytesWritable.html) internally to compare byte representations of keys using unsigned byte-by-byte comparison, and as far as I know there is no way to set an alternate comparitor. The following key Objects can be used with sorted map features out of the box:
