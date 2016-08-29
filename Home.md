@@ -108,10 +108,10 @@ Here's an example of ForeignKey usage:
 ### Many-to-One Mapping
 Accumulo allows one [row+column](https://accumulo.apache.org/1.7/accumulo_user_manual.html#_data_model) to map to multiple values, and the [Versioning Iterator](https://accumulo.apache.org/1.7/accumulo_user_manual.html#_versioning_iterators_and_timestamps) controls how many values are displayed. The setMultiMap(int max_values) method enables multiple values to be stored for each key in something like a history. If you have multiMap enabled, you can see the history for each key using:
 
-   // get an Iterator over all values of key 
-   Iterator<V> getAll(Object key)
-   // get Iterator over all key/value entries, including multiple values
-   Iterator<Entry<K,V>> multiEntryIterator()
+    // get an Iterator over all values of key 
+    Iterator<V> getAll(Object key)
+    // get Iterator over all key/value entries, including multiple values
+    Iterator<Entry<K,V>> multiEntryIterator()
 
 You can also compute aggregates for each key, similar to SQL statements like 'SELECT SUM(value) ... GROUP BY key'. **The aggregates run on-the-fly as Iterators on the tablet servers.** The following example shows how to computer the mean and max value for each key. 
 
