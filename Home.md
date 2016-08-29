@@ -7,7 +7,13 @@ Accumulo Collections is a lightweight library by [Isentropy](http://isentropy.co
 * [Building](https://github.com/isentropy/accumulo-collections/wiki#building)
 * [Installing](https://github.com/isentropy/accumulo-collections/wiki#installing)
 * [Overview](https://github.com/isentropy/accumulo-collections/wiki#installing)
-** Getting Started
+ * Getting Started
+ * Constructing Maps
+ * Derived Maps Abstract Iterators
+ * Bulk Import and Saving Derived Maps 
+ * Foreign Keys
+ * Many-to-One Mapping
+ * Notes on SerDes
 * [Feature demo and code samples](https://github.com/isentropy/accumulo-collections/wiki#usage)
 
 When used with a properly configured Accumulo and backing [HDFS](https://hadoop.apache.org/docs/stable/hadoop-project-dist/hadoop-hdfs/HdfsUserGuide.html), the collections are distributed, fault tolerant, concurrently accessible, fast and enormously scalable. 
@@ -50,7 +56,7 @@ With direct construction, you specify the Accumulo table that will be used to st
 Direct construction is discouraged because of naming and metadata conflicts. Factory construction is cleaner.
 
 #### Factory Construction
-    Constructing AccumuloSortedMap with a [factory](https://github.com/isentropy/accumulo-collections/wiki/AccumuloSortedMapFactory) is preferred. AccumuloSortedMapFactory manages the namespace and table metadata.
+Constructing AccumuloSortedMap with a [factory](https://github.com/isentropy/accumulo-collections/wiki/AccumuloSortedMapFactory) is the preferred method. AccumuloSortedMapFactory manages the namespace and table metadata.
 
 ### Derived Maps Abstract Accumulo Iterators
 One of the most powerful features of AccumuloSortedMap is the ability to quickly derive transformed maps.
