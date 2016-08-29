@@ -6,8 +6,9 @@ Accumulo Collections is a lightweight library by [Isentropy](http://isentropy.co
 ## Table of Contents
 * [Building](https://github.com/isentropy/accumulo-collections/wiki#building)
 * [Installing](https://github.com/isentropy/accumulo-collections/wiki#installing)
-* [Overview]((https://github.com/isentropy/accumulo-collections/wiki#installing)
-* [Usage]((https://github.com/isentropy/accumulo-collections/wiki#usage)
+* [Overview](https://github.com/isentropy/accumulo-collections/wiki#installing)
+** Getting Started
+* [Feature demo and code samples](https://github.com/isentropy/accumulo-collections/wiki#usage)
 
 When used with a properly configured Accumulo and backing [HDFS](https://hadoop.apache.org/docs/stable/hadoop-project-dist/hadoop-hdfs/HdfsUserGuide.html), the collections are distributed, fault tolerant, concurrently accessible, fast and enormously scalable. 
 
@@ -43,11 +44,15 @@ There are 2 ways to construct an AccumuloSortedMap: manual construction or facto
 #### Direct Construction
 With direct construction, you specify the Accumulo table that will be used to store the map, and configure your [SerDes](https://github.com/isentropy/accumulo-collections/wiki#serdes-and-serialization) in java code.
 
-    AccumuloSortedMap<Long,Long> map = new AccumuloSortedMap(conn,"map_table_name");
+    AccumuloSortedMap<Long,Long> llmap = new AccumuloSortedMap<Long,Long>(conn,"map_table_name");
+    llmap.setKeySerde(new LongBinarySerde()).setValueSerde(new LongBinarySerde());
 
+Direct construction is discouraged because of naming and metadata conflicts. Factory construction is cleaner.
 
+#### Factory Construction
+    Constructing AccumuloSortedMap with a [factory](https://github.com/isentropy/accumulo-collections/wiki/AccumuloSortedMapFactory) is preferred. AccumuloSortedMapFactory manages the namespace and table metadata.
 
-### Derived Maps
+### Derived Maps Abstract Accumulo Iterators
 One of the most powerful features of AccumuloSortedMap is the ability to quickly derive transformed maps.
 **Derived maps are maps that are created from an original by changing the map's range and/or programmatically iterating over the entries on the [tablet servers](https://accumulo.apache.org/1.7/accumulo_user_manual.html#_tablet_server)**. Derived maps include the submaps of [SortedMap](https://docs.oracle.com/javase/7/docs/api/java/util/SortedMap.html) (eg subMap(), headMap(), tailMap()), the sampling method sample(), and the user-defined deriveMap([DerivedMapper](https://github.com/isentropy/accumulo-collections/blob/master/src/main/java/com/isentropy/accumulo/collections/DerivedMapper.java)). Derived maps are implemented by stacking scan [iterators](https://accumulo.apache.org/1.7/accumulo_user_manual.html#_iterators) (server-side) and modifying the scanner's range. Derived maps don't actually touch the root map data, they modify what you see from the root map data. Consequently **derived maps functions are fast and can be chained**. For example, if you want a to sample half of a map's entries from 10 to 20, you can call `map.subMap(10,20).sample(.5)`.  Derived maps always implement [AccumuloSortedMapBase](https://github.com/isentropy/accumulo-collections/blob/master/src/main/java/com/isentropy/accumulo/collections/AccumuloSortedMapBase.java), and attempts to write to a derived map will throw an UnsupportedOperationException (ie they are **read-only**). You can however, save the derived map as a new base map with putAll().
 
