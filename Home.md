@@ -7,9 +7,10 @@ Accumulo Collections is a lightweight library by [Isentropy](http://isentropy.co
 * [Building](https://github.com/isentropy/accumulo-collections/wiki#building)
 * [Installing](https://github.com/isentropy/accumulo-collections/wiki#installing)
 * [Overview](https://github.com/isentropy/accumulo-collections/wiki#installing)
- * Getting Started
- * Constructing Maps
- * Derived Maps Abstract Iterators
+ * [Getting Started](https://github.com/isentropy/accumulo-collections/wiki#getting-started)
+ * [Constructing Maps](https://github.com/isentropy/accumulo-collections/wiki#instantiating-accumulosortedmap)
+ * [Derived Maps Abstract Iterators](https://github.com/isentropy/accumulo-collections/wiki#derived-maps-abstract-accumulo-iterators)
+  * [User-Defined Derived Maps](https://github.com/isentropy/accumulo-collections/wiki#user-defined-derived-maps)
  * Bulk Import and Saving Derived Maps 
  * Foreign Keys
  * Many-to-One Mapping
@@ -62,7 +63,7 @@ Constructing AccumuloSortedMap with a [factory](https://github.com/isentropy/acc
 One of the most powerful features of AccumuloSortedMap is the ability to quickly derive transformed maps.
 **Derived maps are maps that are created from an original by changing the map's range and/or programmatically iterating over the entries on the [tablet servers](https://accumulo.apache.org/1.7/accumulo_user_manual.html#_tablet_server)**. Derived maps include the submaps of [SortedMap](https://docs.oracle.com/javase/7/docs/api/java/util/SortedMap.html) (eg subMap(), headMap(), tailMap()), the sampling method sample(), and the user-defined deriveMap([DerivedMapper](https://github.com/isentropy/accumulo-collections/blob/master/src/main/java/com/isentropy/accumulo/collections/DerivedMapper.java)). Derived maps are implemented by stacking scan [iterators](https://accumulo.apache.org/1.7/accumulo_user_manual.html#_iterators) (server-side) and modifying the scanner's range. Derived maps don't actually touch the root map data, they modify what you see from the root map data. Consequently **derived maps functions are fast and can be chained**. For example, if you want a to sample half of a map's entries from 10 to 20, you can call `map.subMap(10,20).sample(.5)`.  Derived maps always implement [AccumuloSortedMapBase](https://github.com/isentropy/accumulo-collections/blob/master/src/main/java/com/isentropy/accumulo/collections/AccumuloSortedMapBase.java), and attempts to write to a derived map will throw an UnsupportedOperationException (ie they are **read-only**). You can however, save the derived map as a new base map with putAll().
 
-#### Bulk Import: putAll() and importAll(), and saving derived maps
+### Bulk Import: putAll() and importAll(), and saving derived maps
 The putAll and importAll methods in [AccumuloSortedMap](https://github.com/isentropy/accumulo-collections/blob/master/src/main/java/com/isentropy/accumulo/collections/AccumuloSortedMap.java) **batch writes** to Accumulo, unlike put(). You can save a derived map using putAll:
 
     AccumuloSortedMap savedSubmap = new AccumuloSortedMap(c,"submap_table_name");
@@ -82,7 +83,7 @@ You can also transform the keys and values (ie **reindex**) when saving a new ma
 
 Aside from batching, putAll() and importAll() do not do anything special on the tablet servers. The import data all passes through the **local** machine to Accumulo. The optional [KeyValueTransformer](https://github.com/isentropy/accumulo-collections/blob/master/src/main/java/com/isentropy/accumulo/collections/transform/KeyValueTransformer.java) runs **locally**.
   
-#### User-Defined Derived Maps and Experimental Features
+### User-Defined Derived Maps
 It is easy to define you own derived maps by implementing [DerivedMapper](https://github.com/isentropy/accumulo-collections/blob/master/src/main/java/com/isentropy/accumulo/collections/DerivedMapper.java), which stacks a new iterator with options. You should consider extending [DeserializedFilter](https://github.com/isentropy/accumulo-collections/blob/master/src/main/java/com/isentropy/accumulo/iterators/DeserializedFilter.java) or [DeserializedTransformingIterator](https://github.com/isentropy/accumulo-collections/blob/master/src/main/java/com/isentropy/accumulo/iterators/DeserializedTransformingIterator.java), which handle serialization and allow you to operate directly on the map objects. Some examples of user-defined derived maps are in the separate [Experimental](Experimental) package, including (probably **insecure**) [transformations and filters in Javascript](https://github.com/isentropy/accumulo-collections/blob/master/experimental/src/main/java/com/isentropy/accumulo/experimental/mappers/JavaScriptMappers.java). As an example of user-defined JavaScript-derived maps, consider:
 
     asm.subMap(100, 200).sample(.5).deriveMap(jsFilter("k % 2 == 0")).deriveMap(jsTransform("v*5"))
