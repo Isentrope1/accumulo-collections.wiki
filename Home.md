@@ -11,10 +11,10 @@ Accumulo Collections is a lightweight library by [Isentropy](http://isentropy.co
  * [Constructing Maps](https://github.com/isentropy/accumulo-collections/wiki#instantiating-accumulosortedmap)
  * [Derived Maps Abstract Iterators](https://github.com/isentropy/accumulo-collections/wiki#derived-maps-abstract-accumulo-iterators)
   * [User-Defined Derived Maps](https://github.com/isentropy/accumulo-collections/wiki#user-defined-derived-maps)
- * Bulk Import and Saving Derived Maps 
+ * [Bulk Import and Saving Derived Maps](https://github.com/isentropy/accumulo-collections/wiki#bulk-import-putall-and-importall-and-saving-derived-maps) 
  * Foreign Keys
  * Many-to-One Mapping
- * Notes on SerDes
+ * [Notes on SerDes and serialization](https://github.com/isentropy/accumulo-collections/wiki#serdes-and-serialization)
 * [Feature demo and code samples](https://github.com/isentropy/accumulo-collections/wiki#usage)
 
 When used with a properly configured Accumulo and backing [HDFS](https://hadoop.apache.org/docs/stable/hadoop-project-dist/hadoop-hdfs/HdfsUserGuide.html), the collections are distributed, fault tolerant, concurrently accessible, fast and enormously scalable. 
