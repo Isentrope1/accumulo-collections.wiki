@@ -66,11 +66,36 @@ With manual construction, you specify the Accumulo table that will be used to st
 Manual construction is discouraged because of naming and serialization conflicts. **It is included for testing purposes**. Factory construction is cleaner, and requires no extra setup in java code.
 
 #### Factory Construction (preferred method)
-Constructing AccumuloSortedMap with a [factory](https://github.com/isentropy/accumulo-collections/wiki/AccumuloSortedMapFactory) is the preferred method. **AccumuloSortedMapFactory manages the namespace and table metadata like SerDes**, so you do not need to .
+Constructing AccumuloSortedMap with a [factory](https://github.com/isentropy/accumulo-collections/wiki/AccumuloSortedMapFactory) is the preferred method. **AccumuloSortedMapFactory manages the namespace and table metadata like SerDes**.
+
+    AccumuloSortedMap<Long,Long> llmap = new AccumuloSortedMapFactory(conn,"factory_table").makeMap("map_table_name");
 
 ### Derived Maps Abstract Accumulo Iterators
 One of the most powerful features of AccumuloSortedMap is the ability to quickly derive transformed maps.
 **Derived maps are maps that are created from an original by changing the map's range and/or programmatically iterating over the entries on the [tablet servers](https://accumulo.apache.org/1.7/accumulo_user_manual.html#_tablet_server)**. Derived maps include the submaps of [SortedMap](https://docs.oracle.com/javase/7/docs/api/java/util/SortedMap.html) (eg subMap(), headMap(), tailMap()), the sampling method sample(), and the user-defined deriveMap([DerivedMapper](https://github.com/isentropy/accumulo-collections/blob/master/src/main/java/com/isentropy/accumulo/collections/DerivedMapper.java)). Derived maps are implemented by stacking scan [iterators](https://accumulo.apache.org/1.7/accumulo_user_manual.html#_iterators) (server-side) and modifying the scanner's range. Derived maps don't actually touch the root map data, they modify what you see from the root map data. Consequently **derived maps functions are fast and can be chained**. For example, if you want a to sample half of a map's entries from 100 to 200, you can call `map.subMap(100,200).sample(.5)`.  Derived maps always implement [AccumuloSortedMapBase](https://github.com/isentropy/accumulo-collections/blob/master/src/main/java/com/isentropy/accumulo/collections/AccumuloSortedMapBase.java), and attempts to write to a derived map will throw an UnsupportedOperationException (ie they are **read-only**). You can however, save the derived map as a new base map with putAll().
+
+### Built-in Derived Maps and Aggregates
+
+#### Sampling and Partitioning Features
+AccumuloSortedMap can return a derived map that is a sample view of the original. It works by translating the sample fractional range into a range of hashes, and looking for values of hash(sample_seed+key_bytes) within that range. If you don't supply a sample_seed, the sample will use a random one and the sample() derived map will be random. When you supply a sample_seed, you define an ordering of the keys, and the same fractional hash range within that ordering will produce the **same sample derived map** each sample() call, provided the underlying map doesn't change. In this way you can easily "freeze" samples from a large map. To preserve sample sets when elements are added to a map, you can pass a max_timestamp to sample() that will ignore entries added after a specified time. Sampling occurs on the tablet servers using SamplingFilter.
+
+    AccumuloSortedMap<Long,Long> llmap = new AccumuloSortedMap<Long,Long>(conn,"map_table_name");
+    // sample 50% of submap and print key values
+    submap.sample(.5).dump(System.out);
+    // this should be a DIFFERENT set because the seed is random in both calls to sample()
+    submap.sample(.5).dump(System.out);
+    long freezeTs = System.System.currentTimeMillis();
+    // sample 40% of submap entries based on the ordering of seed "samplingseed", ignore entries after freezeTs
+    submap.sample(0,.4,"samplingseed",0,freezeTs).dump(System.out);
+    // should always be the SAME map as above (except for modified/deleted entries within sample)
+    // because seed and hash range are the same. Ignores entries modified after freezeTs.
+    submap.sample(0,.4,"samplingseed",0,freezeTs).dump(System.out);
+    // same as submap.sample(0,.4,"samplingseed").timeFilter(0,freezeTs). see below
+
+#### Timestamp-based Submap
+
+    asm.timeFilter(fromTimeMs,toTimeMs)		
+  
 
 #### User-Defined Derived Maps
 It is easy to define you own derived maps by implementing [DerivedMapper](https://github.com/isentropy/accumulo-collections/blob/master/src/main/java/com/isentropy/accumulo/collections/DerivedMapper.java), which stacks a new iterator with options. You should consider extending [DeserializedFilter](https://github.com/isentropy/accumulo-collections/blob/master/src/main/java/com/isentropy/accumulo/iterators/DeserializedFilter.java) or [DeserializedTransformingIterator](https://github.com/isentropy/accumulo-collections/blob/master/src/main/java/com/isentropy/accumulo/iterators/DeserializedTransformingIterator.java), which handle serialization and allow you to operate directly on the map objects. Some examples of user-defined derived maps are in the separate [Experimental](Experimental) package, including (probably **insecure**) [transformations and filters in Javascript](https://github.com/isentropy/accumulo-collections/blob/master/experimental/src/main/java/com/isentropy/accumulo/experimental/mappers/JavaScriptMappers.java). As an example of user-defined JavaScript-derived maps, consider:
@@ -190,28 +215,7 @@ You create an AccumuloSortedMap by passing a Connector and table name to its con
     //=11
     submap(10,20).submap(11,20).firstKey()
 		
-#### Sampling and Partitioning Features
-AccumuloSortedMap can return a derived map that is a sample view of the original. It works by translating the sample fractional range into a range of hashes, and looking for values of hash(sample_seed+key_bytes) within that range. If you don't supply a sample_seed, the sample will use a random one and the sample() derived map will be random. When you supply a sample_seed, you define an ordering of the keys, and the same fractional hash range within that ordering will produce the **same sample derived map** each sample() call, provided the underlying map doesn't change. In this way you can easily "freeze" samples from a large map. To preserve sample sets when elements are added to a map, you can pass a max_timestamp to sample() that will ignore entries added after a specified time. Sampling occurs on the tablet servers using SamplingFilter.
-
-    // sample 50% of submap and print key values
-    submap.sample(.5).dump(System.out);
-
-    // this should be a DIFFERENT set because the seed is random in both calls to sample()
-    submap.sample(.5).dump(System.out);
- 
-    long freezeTs = System.System.currentTimeMillis();
-    // sample 40% of submap entries based on the ordering of seed "samplingseed", ignore entries after freezeTs
-    submap.sample(0,.4,"samplingseed",0,freezeTs).dump(System.out);
-
-    // should always be the SAME map as above (except for modified/deleted entries within sample)
-    // because seed and hash range are the same. Ignores entries modified after freezeTs.
-    submap.sample(0,.4,"samplingseed",0,freezeTs).dump(System.out);
-    // same as submap.sample(0,.4,"samplingseed").timeFilter(0,freezeTs). see below
-
-#### Timestamp-based Submap
-
-    asm.timeFilter(fromTimeMs,toTimeMs)		
-    
+  
 #### Server-side Aggregates
 Server side aggregates are computed using [Accumulo Iterators] (https://accumulo.apache.org/1.7/accumulo_user_manual.html#_iterators). The iterators compute an aggregate object on each tablet server, and AccumuloSortedMap aggregates the tablet aggregates locally. It's analogous [MapReduce](https://en.wikipedia.org/wiki/MapReduce) with # mappers = # tablet servers, and # reducers = 1. Aggregates are implemented using derived maps of [AggregateIterator](https://github.com/isentropy/accumulo-collections/blob/master/src/main/java/com/isentropy/accumulo/iterators/AggregateIterator.java).
  
@@ -222,7 +226,7 @@ Server side aggregates are computed using [Accumulo Iterators] (https://accumulo
     // returns a long containing int checksums of key and value objects. computed on tablet servers
     long checksum = submap.checksum();
 
-#### Timeout features
+## Timeout features
 Timeout can be set only on the primary AccumuloSortedMap, not on derived maps. Timeout occurs on the tablet servers and uses [AgeOffFilter] (https://accumulo.apache.org/1.7/accumulo_user_manual#_setting_iterators_via_the_shell) internally for major and minor compaction, ie **timed out entries are deleted from Accumulo**.
 
     //each key has a last modification timestamp from Accumulo:
