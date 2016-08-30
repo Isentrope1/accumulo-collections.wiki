@@ -96,7 +96,7 @@ AccumuloSortedMap can return a derived map that is a sample view of the original
     // sample 40% of submap entries based on the ordering of seed "samplingseed", ignore entries after freezeTs
     // SHOULD ALWAYS RETURN THE SAME SAMPLE, unless underlying entries in sample are modified
     llmap.sample("samplingseed",0,.4,0,freezeTs).dump(System.out);
-    // same as submap.sample(new Sampler("samplingseed",0,.4,0,freezeTs)). 
+    // same as llmap.sample(new Sampler("samplingseed",0,.4,0,freezeTs)). 
 
 The Sampler object wraps the parameters needed to consistently produce the same sample.
 
