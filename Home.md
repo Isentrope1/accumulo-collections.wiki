@@ -79,20 +79,22 @@ One of the most powerful features of AccumuloSortedMap is the ability to quickly
 ### Built-in Derived Maps and Aggregates
 
 #### Sampling and Partitioning Features
-AccumuloSortedMap can return a derived map that is a sample view of the original. It works by translating the sample fractional range into a range of hashes, and looking for values of hash(sample_seed+key_bytes) within that range. If you don't supply a sample_seed, the sample will use a random one and the sample() derived map will be random. **When you supply a sample_seed, you define an ordering of the keys, and the same fractional hash range within that ordering will produce the same sample derived map each sample() call, provided the underlying map doesn't change. In this way you can easily "freeze" samples from a large map.** To preserve sample sets when elements are added to a map, you can pass a max_timestamp to sample() that will ignore entries added after a specified time. Sampling occurs on the tablet servers using SamplingFilter.
+AccumuloSortedMap can return a derived map that is a sample view of the original. It works by translating the sample fractional range into a range of hashes, and looking for values of hash(sample_seed+key_bytes) within that range. If you don't supply a sample_seed, the sample will use a random one and the sample() derived map will be random. **When you supply a sample_seed, you define an ordering of the keys, and the same fractional hash range within that ordering will produce the same sample, provided the underlying map doesn't change. In this way you can easily "freeze" samples from a large map.** To preserve sample sets when elements are added to a map, you can pass a max_timestamp to sample() that will ignore entries added after a specified time. Sampling occurs on the tablet servers using SamplingFilter.
 
     AccumuloSortedMap<Long,Long> llmap = new AccumuloSortedMap<Long,Long>(conn,"map_table_name");
+
     // sample 50% of submap and print key values
-    submap.sample(.5).dump(System.out);
+    llmap.sample(.5).dump(System.out);
+
     // this should be a DIFFERENT set because the seed is random in both calls to sample()
-    submap.sample(.5).dump(System.out);
+    llmap.sample(.5).dump(System.out);
+
     long freezeTs = System.System.currentTimeMillis();
+
     // sample 40% of submap entries based on the ordering of seed "samplingseed", ignore entries after freezeTs
-    submap.sample(0,.4,"samplingseed",0,freezeTs).dump(System.out);
-    // should always be the SAME map as above (except for modified/deleted entries within sample)
-    // because seed and hash range are the same. Ignores entries modified after freezeTs.
-    submap.sample(0,.4,"samplingseed",0,freezeTs).dump(System.out);
-    // same as submap.sample(0,.4,"samplingseed").timeFilter(0,freezeTs). see below
+    // SHOULD ALWAYS RETURN THE SAME SAMPLE, unless the entries in sample are modified
+    llmap.sample(0,.4,"samplingseed",0,freezeTs).dump(System.out);
+    // same as submap.sample(new Sampler("samplingseed",0,.4,0,freezeTs)). 
 
 #### Timestamp-based Submap
 
