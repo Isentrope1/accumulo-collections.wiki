@@ -26,6 +26,7 @@ Accumulo Collections is a lightweight library by [Isentropy](http://isentropy.co
  * [Many-to-One Mapping](https://github.com/isentropy/accumulo-collections/wiki#many-to-one-mapping)
  * [Timeout Features](https://github.com/isentropy/accumulo-collections/wiki#timeout-features)
  * [Notes on SerDes and serialization](https://github.com/isentropy/accumulo-collections/wiki#serdes-and-serialization)
+* [Benchmarks](https://github.com/isentropy/accumulo-collections/wiki#performance-benchmarks)
 
 When used with a properly configured Accumulo and backing [HDFS](https://hadoop.apache.org/docs/stable/hadoop-project-dist/hadoop-hdfs/HdfsUserGuide.html), the collections are distributed, fault tolerant, concurrently accessible, fast and enormously scalable. 
 
