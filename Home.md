@@ -195,7 +195,7 @@ See [AccumuloSortedMapFactory](https://github.com/isentropy/accumulo-collections
 Map-wide aggregates are computed using [Accumulo Iterators] (https://accumulo.apache.org/1.7/accumulo_user_manual.html#_iterators) in parallel on the tablet servers. The iterators compute an aggregate object on each tablet server, and AccumuloSortedMap aggregates the tablet aggregates locally. It's analogous [MapReduce](https://en.wikipedia.org/wiki/MapReduce) with # mappers = # tablet servers, and # reducers = 1. Aggregates are implemented using derived maps of [AggregateIterator](https://github.com/isentropy/accumulo-collections/blob/master/src/main/java/com/isentropy/accumulo/iterators/AggregateIterator.java).
  
     //numerical stats work for values that are instances of Number
-    MapAggregates.valueStats(submap).getMean();
+    submap.valueStats().getMean();
     //size() is also computed on tablet servers
     submap.size();
     // returns a long containing int checksums of key and value objects. computed on tablet servers
