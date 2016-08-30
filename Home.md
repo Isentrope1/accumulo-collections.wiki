@@ -12,10 +12,10 @@ Accumulo Collections is a lightweight library by [Isentropy](http://isentropy.co
  * [Derived Maps Abstract Iterators](https://github.com/isentropy/accumulo-collections/wiki#derived-maps-abstract-accumulo-iterators), and run distributed and on-the-fly on tablet servers!!
   * Built-in Derived Maps
     * subMap
-    * [sample](https://github.com/isentropy/accumulo-collections/wiki#sampling-and-partitioning-features)
+    * [sampling and partitioning](https://github.com/isentropy/accumulo-collections/wiki#sampling-and-partitioning-features)
     * [rowStats](https://github.com/isentropy/accumulo-collections/wiki#many-to-one-mapping)
     * [timeFilter](https://github.com/isentropy/accumulo-collections/wiki#timestamp-based-submap)
-    * [javascriptFilter](https://github.com/isentropy/accumulo-collections/wiki#user-defined-derived-maps)
+    * [javascript filters and transformations](https://github.com/isentropy/accumulo-collections/wiki#user-defined-derived-maps)
   * Built-in [Map-Wide Aggregates](https://github.com/isentropy/accumulo-collections/wiki#map-wide-aggregates)
     * valueStats
     * checksum
