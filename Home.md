@@ -68,7 +68,7 @@ Manual construction is discouraged because of naming and serialization conflicts
 #### Factory Construction (preferred method)
 Constructing AccumuloSortedMap with a [factory](https://github.com/isentropy/accumulo-collections/wiki/AccumuloSortedMapFactory) is the preferred method. **AccumuloSortedMapFactory manages the namespace and table metadata like SerDes**.
 
-    AccumuloSortedMap<Long,Long> llmap = new AccumuloSortedMapFactory(conn,"factory_table").makeMap("map_table_name");
+    AccumuloSortedMap<Long,Long> llmap = new AccumuloSortedMapFactory(conn,"factory_table").makeMap("map_table_name_in_factory_namespace");
 
 ### Derived Maps Abstract Accumulo Iterators
 One of the most powerful features of AccumuloSortedMap is the ability to quickly derive transformed maps.
@@ -182,6 +182,34 @@ You can use any SerDe you like for the map's values. The server-side iterators a
 
 See [AccumuloSortedMapFactory](https://github.com/isentropy/accumulo-collections/wiki/AccumuloSortedMapFactory), which is useful for generating maps with preconfigured SerDes. 
 
+
+## Map-wide Aggregates
+Map-wide aggregates are computed using [Accumulo Iterators] (https://accumulo.apache.org/1.7/accumulo_user_manual.html#_iterators) in parallel on the tablet servers. The iterators compute an aggregate object on each tablet server, and AccumuloSortedMap aggregates the tablet aggregates locally. It's analogous [MapReduce](https://en.wikipedia.org/wiki/MapReduce) with # mappers = # tablet servers, and # reducers = 1. Aggregates are implemented using derived maps of [AggregateIterator](https://github.com/isentropy/accumulo-collections/blob/master/src/main/java/com/isentropy/accumulo/iterators/AggregateIterator.java).
+ 
+    //numerical stats work for values that are instances of Number
+    MapAggregates.valueStats(submap).getMean();
+    //size() is also computed on tablet servers
+    submap.size();
+    // returns a long containing int checksums of key and value objects. computed on tablet servers
+    long checksum = submap.checksum();
+
+## Timeout features
+Timeout can be set only on the primary AccumuloSortedMap, not on derived maps. Timeout occurs on the tablet servers and uses [AgeOffFilter] (https://accumulo.apache.org/1.7/accumulo_user_manual#_setting_iterators_via_the_shell) internally for major and minor compaction, ie **timed out entries are deleted from Accumulo**.
+
+    //each key has a last modification timestamp from Accumulo:
+    long insertTimestamp = asm.getTimestamp(100);
+    asm.setTimeOutMs(5000);
+    Thread.sleep(3000);
+    asm.put(123, 345);
+    Thread.sleep(2000);
+    //all entries except 123 will have timed out by now. size should be 1
+    System.out.println("map size after sleep = "+asm.size());
+
+## Performance Benchmarks
+See [Benchmarks](Benchmarks). 
+
+
+
 ## Code samples:
 
 Here's a demo some of AccumuloSortedMap's features:
@@ -216,31 +244,3 @@ You create an AccumuloSortedMap by passing a Connector and table name to its con
     submap(10,20).submap(11,20).firstKey()
 		
   
-#### Server-side Aggregates
-Server side aggregates are computed using [Accumulo Iterators] (https://accumulo.apache.org/1.7/accumulo_user_manual.html#_iterators). The iterators compute an aggregate object on each tablet server, and AccumuloSortedMap aggregates the tablet aggregates locally. It's analogous [MapReduce](https://en.wikipedia.org/wiki/MapReduce) with # mappers = # tablet servers, and # reducers = 1. Aggregates are implemented using derived maps of [AggregateIterator](https://github.com/isentropy/accumulo-collections/blob/master/src/main/java/com/isentropy/accumulo/iterators/AggregateIterator.java).
- 
-    //numerical stats work for values that are instances of Number
-    MapAggregates.valueStats(submap).getMean();
-    //size() is also computed on tablet servers
-    submap.size();
-    // returns a long containing int checksums of key and value objects. computed on tablet servers
-    long checksum = submap.checksum();
-
-## Timeout features
-Timeout can be set only on the primary AccumuloSortedMap, not on derived maps. Timeout occurs on the tablet servers and uses [AgeOffFilter] (https://accumulo.apache.org/1.7/accumulo_user_manual#_setting_iterators_via_the_shell) internally for major and minor compaction, ie **timed out entries are deleted from Accumulo**.
-
-    //each key has a last modification timestamp from Accumulo:
-    long insertTimestamp = asm.getTimestamp(100);
-    asm.setTimeOutMs(5000);
-    Thread.sleep(3000);
-    asm.put(123, 345);
-    Thread.sleep(2000);
-    //all entries except 123 will have timed out by now. size should be 1
-    System.out.println("map size after sleep = "+asm.size());
-
-
-
-
-
-## Performance Benchmarks
-See [Benchmarks](Benchmarks). 
