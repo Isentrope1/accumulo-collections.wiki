@@ -9,7 +9,7 @@ Accumulo Collections is a lightweight library by [Isentropy](http://isentropy.co
 * [Overview](https://github.com/isentropy/accumulo-collections/wiki#installing)
  * [Getting Started](https://github.com/isentropy/accumulo-collections/wiki#getting-started)
  * [Constructing Maps](https://github.com/isentropy/accumulo-collections/wiki#instantiating-accumulosortedmap)
- * **[Derived Maps Abstract Iterators](https://github.com/isentropy/accumulo-collections/wiki#derived-maps-abstract-accumulo-iterators), and run distributed and on-the-fly on tablet servers!!**
+ * **[Derived Maps Abstract Iterators, and run distributed and on-the-fly on tablet servers!!](https://github.com/isentropy/accumulo-collections/wiki#derived-maps-abstract-accumulo-iterators)**
   * Built-in Derived Maps
     * subMap
     * [sampling and partitioning](https://github.com/isentropy/accumulo-collections/wiki#sampling-and-partitioning-features)
