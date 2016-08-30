@@ -94,7 +94,7 @@ AccumuloSortedMap can return a derived map that is a sample view of the original
 
     long freezeTs = System.System.currentTimeMillis();
     // sample 40% of submap entries based on the ordering of seed "samplingseed", ignore entries after freezeTs
-    // SHOULD ALWAYS RETURN THE SAME SAMPLE, unless underlying entries in sample are modified
+    // SHOULD ALWAYS RETURN THE SAME SAMPLE, unless underlying entries in sample are deleted
     llmap.sample("samplingseed",0,.4,0,freezeTs).dump(System.out);
     // same as llmap.sample(new Sampler("samplingseed",0,.4,0,freezeTs)). 
 
