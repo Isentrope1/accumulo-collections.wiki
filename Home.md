@@ -9,13 +9,14 @@ Accumulo Collections is a lightweight library by [Isentropy](http://isentropy.co
 * [Overview](https://github.com/isentropy/accumulo-collections/wiki#installing)
  * [Getting Started](https://github.com/isentropy/accumulo-collections/wiki#getting-started)
  * [Constructing Maps](https://github.com/isentropy/accumulo-collections/wiki#instantiating-accumulosortedmap)
- * [Derived Maps Abstract Iterators](https://github.com/isentropy/accumulo-collections/wiki#derived-maps-abstract-accumulo-iterators), and run distributed and on-the-fly on tablet servers.
+ * [Derived Maps Abstract Iterators](https://github.com/isentropy/accumulo-collections/wiki#derived-maps-abstract-accumulo-iterators), and run distributed and on-the-fly on tablet servers!!
   * Built-in Derived Maps
     * subMap
-    * sample
-    * rowStats
-    * timeFilter
-  * Built-in Map Aggregates
+    * [sample](https://github.com/isentropy/accumulo-collections/wiki#sampling-and-partitioning-features)
+    * [rowStats](https://github.com/isentropy/accumulo-collections/wiki#many-to-one-mapping)
+    * [timeFilter](https://github.com/isentropy/accumulo-collections/wiki#timestamp-based-submap)
+    * [javascriptFilter](https://github.com/isentropy/accumulo-collections/wiki#user-defined-derived-maps)
+  * Built-in [Map-Wide Aggregates](https://github.com/isentropy/accumulo-collections/wiki#map-wide-aggregates)
     * valueStats
     * checksum
     * size
@@ -23,8 +24,8 @@ Accumulo Collections is a lightweight library by [Isentropy](http://isentropy.co
  * [Bulk Import and Saving Derived Maps](https://github.com/isentropy/accumulo-collections/wiki#bulk-import-putall-and-importall-and-saving-derived-maps) 
  * [Foreign Keys](https://github.com/isentropy/accumulo-collections/wiki#foreign-keys)
  * [Many-to-One Mapping](https://github.com/isentropy/accumulo-collections/wiki#many-to-one-mapping)
+ * [Timeout Features](https://github.com/isentropy/accumulo-collections/wiki#timeout-features)
  * [Notes on SerDes and serialization](https://github.com/isentropy/accumulo-collections/wiki#serdes-and-serialization)
-* [Feature demo and code samples](https://github.com/isentropy/accumulo-collections/wiki#usage)
 
 When used with a properly configured Accumulo and backing [HDFS](https://hadoop.apache.org/docs/stable/hadoop-project-dist/hadoop-hdfs/HdfsUserGuide.html), the collections are distributed, fault tolerant, concurrently accessible, fast and enormously scalable. 
 
@@ -208,39 +209,4 @@ Timeout can be set only on the primary AccumuloSortedMap, not on derived maps. T
 ## Performance Benchmarks
 See [Benchmarks](Benchmarks). 
 
-
-
-## Code samples:
-
-Here's a demo some of AccumuloSortedMap's features:
-#### Create an AccumuloSortedMap
-You create an AccumuloSortedMap by passing a Connector and table name to its constructor, or by calling makeMap() from an [AccumuloSortedMapFactory](https://github.com/isentropy/accumulo-collections/wiki/AccumuloSortedMapFactory). AccumuloSortedMapFactory stores the configuration of maps (serdes, etc) so that they come out preconfigured.
-
-    // Connector c = new ZooKeeperInstance(instanceName,zookeepers).getConnector(myUsername, new    PasswordToken(myPassword));
-    // or use mock instance for testing
-    Connector c = new MockInstance().getConnector("root", new PasswordToken());
-    AccumuloSortedMap asm = new AccumuloSortedMap(c,"mytable");
-    asm.setKeySerde(new LongBinarySerde()).setValueSerde(new LongBinarySerde());
-
-
-
-#### Map features
-    //load some map entries
-    for(long i=0;i<1000;i++){
-      asm.put(i, 2*i);
-    }
-    //=200
-    asm.get(100);
-    // gets insert timestamp from Accumulo
-    long insertTimestamp = asm.getTimestamp(100);
-    // if you set the map to read-only, put operations will throw an UnsupportedOperationException
-    asm.setReadOnly(true);
-
-#### SortedMap features
-    AccumuloSortedMapBase submap = asm.subMap(10, 20);
-    //=null
-    submap(10,20).get(100)
-    //=11
-    submap(10,20).submap(11,20).firstKey()
-		
   
