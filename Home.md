@@ -98,6 +98,8 @@ AccumuloSortedMap can return a derived map that is a sample view of the original
     llmap.sample(0,.4,"samplingseed",0,freezeTs).dump(System.out);
     // same as submap.sample(new Sampler("samplingseed",0,.4,0,freezeTs)). 
 
+The Sampler object wraps the parameters needed to consistently produce the same sample.
+
 #### Timestamp-based Submap
 
     asm.timeFilter(fromTimeMs,toTimeMs)		
