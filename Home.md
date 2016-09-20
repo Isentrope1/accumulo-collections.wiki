@@ -23,7 +23,7 @@ Accumulo Collections is a lightweight library by [Isentropy](http://isentropy.co
   * [User-Defined Derived Maps](https://github.com/isentropy/accumulo-collections/wiki#user-defined-derived-maps)
  * [Bulk Import and Saving Derived Maps](https://github.com/isentropy/accumulo-collections/wiki#bulk-import-putall-and-importall-and-saving-derived-maps) 
  * [Foreign Keys](https://github.com/isentropy/accumulo-collections/wiki#foreign-keys)
- * [Many-to-One Mapping](https://github.com/isentropy/accumulo-collections/wiki#many-to-one-mapping)
+ * [One-to-Many Mapping](https://github.com/isentropy/accumulo-collections/wiki#one-to-many-mapping)
  * [Timeout Features](https://github.com/isentropy/accumulo-collections/wiki#timeout-features)
  * [Notes on SerDes and serialization](https://github.com/isentropy/accumulo-collections/wiki#serdes-and-serialization)
 * [Benchmarks](https://github.com/isentropy/accumulo-collections/wiki#performance-benchmarks)
@@ -147,7 +147,7 @@ Here's an example of ForeignKey usage:
     System.out.println(fk_to_key1.resolve(conn));
     System.out.println(m2.get("key2").resolve(conn));
 
-### Many-to-One Mapping
+### One-to-Many Mapping
 Accumulo allows one [row+column](https://accumulo.apache.org/1.7/accumulo_user_manual.html#_data_model) to map to multiple values, and the [Versioning Iterator](https://accumulo.apache.org/1.7/accumulo_user_manual.html#_versioning_iterators_and_timestamps) controls how many values are displayed. The setMultiMap(int max_values) method configures the [Versioning Iterator](https://accumulo.apache.org/1.7/accumulo_user_manual.html#_versioning_iterators_and_timestamps) and enables multiple values to be stored for each key in something like a history. If you have multiMap enabled, you can see the history for each key using:
 
     // get an Iterator over all values of key 
