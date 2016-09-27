@@ -53,7 +53,7 @@ where the [tablet server](https://accumulo.apache.org/1.7/accumulo_user_manual.h
 ### Getting Started
 AccumuloSortedMap works as you would expect a java [SortedMap] (https://docs.oracle.com/javase/7/docs/api/java/util/SortedMap.html) to work, but note the following:
 
-1.  **In order to use sorted map features (eg submap, firstKey) you must ensure that the serialized key bytes of your keys has the same sort order as your key Objects**. Accumulo uses BytesWritable.compareTo() to compare keys on the tablet servers. More info about SerDes is available [here](https://github.com/isentropy/accumulo-collections/wiki#serdes-and-serialization).
+1.  **In order to use sorted map features (eg submap, firstKey) you must ensure that the serialized key bytes of your keys has the same sort order as your key Objects**. Accumulo uses BytesWritable.compareTo() to compare keys on the tablet servers. The default SerDe, FixedPointSerde is suitable for most cases. It serializes java primitives, Strings, and byte[]s compactly in the correct byte order, and uses java Object serialization otherwise. More info about SerDes is available [here](https://github.com/isentropy/accumulo-collections/wiki#serdes-and-serialization).
 2. the get() command returns a deserialized value object represented by the bytes in Accumulo (ie a **copy**). If you modify a value object, changes will not be saved in the map until you put() it. This is in contrast to common java maps which return the in-memory value object uncopied.
 
 ### Instantiating AccumuloSortedMap
