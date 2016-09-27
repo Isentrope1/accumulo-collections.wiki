@@ -181,15 +181,12 @@ You can also compute aggregates for each key, similar to SQL statements like 'SE
     assertTrue(mm.valueStats(true).getSum() == 31);
 
 ### SerDes and Serialization
- **In order to use sorted map features (eg submap, firstKey) you must ensure that the byte serialization of your keys has the same sort order as your keys**. Regular map features (eg get, put, delete) and [derived maps](https://github.com/isentropy/accumulo-collections/wiki#derived-maps) that ignore key order will work with any key serialization. Accumulo uses [BytesWritable](https://hadoop.apache.org/docs/r2.6.1/api/org/apache/hadoop/io/BytesWritable.html) internally to compare byte representations of keys using unsigned byte-by-byte comparison, and as far as I know there is no way to set an alternate comparitor. The following key Objects can be used with sorted map features out of the box:
-* Strings using Utf8Serde (best) or JavaSerializationSerde
-* positive [Numbers](https://docs.oracle.com/javase/7/docs/api/java/lang/Number.html) using DoubleBinarySerde, LongBinarySerde, or JavaSerializationSerde
+ **In order to use sorted map features (eg submap, firstKey) you must ensure that the byte serialization of your keys has the same sort order as your keys**. Regular map features (eg get, put, delete) and [derived maps](https://github.com/isentropy/accumulo-collections/wiki#derived-maps) that ignore key order will work with any key serialization. Accumulo uses [BytesWritable](https://hadoop.apache.org/docs/r2.6.1/api/org/apache/hadoop/io/BytesWritable.html) internally to compare byte representations of keys using unsigned byte-by-byte comparison, and as far as I know there is no way to set an alternate comparitor. [FixedPointSerde](https://github.com/isentropy/accumulo-collections/blob/master/src/main/java/com/isentropy/accumulo/collections/io/FixedPointSerde.java) is the default SerDe for key and value in AccumuloSortedMap(), and is recommended for most cases. It serializes java primitives, Strings, and byte[]s compactly in the correct byte order, and uses java Object serialization otherwise. 
 
-If you want to use another Object type as key in a sorted map, you should implement a SerDe for your key Objects that has the property a.compareTo(b) == new BytesWritable(serde.serialize(a)).compareTo(new BytesWritable(serde.serialize(b)) for all keys a and b.
+You can use any SerDe you like for the map's values. The server-side iterators are passed the classname of the SerDe when computing aggregates and derived maps. Customs SerDes must be available to the tablet server classloaders in order to process aggregates. If you want to use another Object type as key in a sorted map, you should implement a SerDe for your key Objects that has the property a.compareTo(b) == new BytesWritable(serde.serialize(a)).compareTo(new BytesWritable(serde.serialize(b)) for all keys a and b.
 
-You can use any SerDe you like for the map's values. The server-side iterators are passed the classname of the SerDe when computing aggregates and derived maps. Customs SerDes must be available to the tablet server classloaders in order to process aggregates.
 
-[JavaSerializationSerde](https://github.com/isentropy/accumulo-collections/blob/master/src/main/java/com/isentropy/accumulo/collections/io/JavaSerializationSerde.java) is the default SerDe for key and value in AccumuloSortedMap(). 
+
 
 See [AccumuloSortedMapFactory](https://github.com/isentropy/accumulo-collections/wiki/AccumuloSortedMapFactory), which is useful for generating maps with preconfigured SerDes. 
 
